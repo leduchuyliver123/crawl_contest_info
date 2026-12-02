@@ -34,7 +34,8 @@ class PoliteClient:
 
     - Đọc robots.txt một lần cho mỗi tên miền (theo RFC 9309: lỗi 4xx -> được phép,
       lỗi 5xx hoặc lỗi mạng -> coi như cấm cho lần chạy này).
-    - Mỗi tên miền cách nhau ít nhất `min_interval` giây giữa hai request.
+    - Mỗi tên miền cách nhau ít nhất `min_interval` giây giữa hai request, hoặc lâu hơn
+      nếu robots.txt khai báo Crawl-delay.
     """
 
     def __init__(
@@ -56,6 +57,7 @@ class PoliteClient:
         self._clock = clock
         self._robots: dict[str, RobotFileParser] = {}
         self._last_request: dict[str, float] = {}
+        self._crawl_delay: dict[str, float] = {}
 
     # --- robots.txt -------------------------------------------------------
     def _robots_for(self, url: str) -> RobotFileParser:
@@ -76,6 +78,9 @@ class PoliteClient:
                 log.warning("Không đọc được robots.txt của %s (%s) -> tạm coi là cấm", origin, exc)
                 rp = _parser(_DISALLOW_ALL)
             self._robots[origin] = rp
+            delay = rp.crawl_delay(self.user_agent)
+            if delay:
+                self._crawl_delay[parts.netloc] = float(delay)
         return self._robots[origin]
 
     def allowed(self, url: str) -> bool:
@@ -87,7 +92,9 @@ class PoliteClient:
     def _wait(self, host: str) -> None:
         last = self._last_request.get(host)
         if last is not None:
-            remaining = self.min_interval - (self._clock() - last)
+            # Lấy khoảng chờ lớn hơn giữa cấu hình của mình và Crawl-delay trong robots.txt
+            interval = max(self.min_interval, self._crawl_delay.get(host, 0.0))
+            remaining = interval - (self._clock() - last)
             if remaining > 0:
                 self._sleep(remaining)
         self._last_request[host] = self._clock()

@@ -6,7 +6,7 @@ import pytest
 from core.config import HANOI
 from core.schemas import Format, Status
 from crawler.adapters.devpost import DevpostAdapter, location_format
-from crawler.adapters.gdg import GdgAdapter, is_hanoi_chapter
+from crawler.adapters.gdg import GdgAdapter, event_links, strip_site_suffix
 from crawler.http import RobotsDisallowed
 from tests.conftest import load_fixture, mock_http
 
@@ -82,54 +82,105 @@ def test_devpost_fetch_respects_robots():
 
 
 # --- GDG ------------------------------------------------------------------
-@pytest.mark.parametrize(
-    "chapter, expected",
-    [
-        ({"title": "GDG Ha Noi", "country": "Vietnam"}, True),
-        ({"title": "GDG Cloud Hanoi", "country": "VN"}, True),
-        ({"title": "GDG on Campus VinUniversity - Hanoi, Vietnam"}, True),
-        ({"title": "GDG Ho Chi Minh", "country": "Vietnam"}, False),
-        ({"title": "GDG Hanoi Club", "country": "United States"}, False),
-    ],
-)
-def test_gdg_hanoi_chapter(chapter, expected):
-    assert is_hanoi_chapter(chapter) is expected
+CHAPTER_HTML = """
+<html><head>
+<meta property="og:title" content="GDG Ha Noi | Google Developer Groups" />
+</head><body>
+<a href="https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/">Build</a>
+<a href="https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/cohost-gdg-cloud-hanoi">Build (cohost)</a>
+<a href="/events/details/google-gdg-ha-noi-presents-gdg-devfest-hanoi-2026/">DevFest</a>
+</body></html>
+"""
+
+EVENT_HTML = """
+<html><head>
+<meta property="og:title" content="Build with AI Hackathon Hanoi | Google Developer Groups" />
+<meta property="og:url" content="https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Event", "name": "Build with AI Hackathon Hanoi",
+ "startDate": "2026-12-20T08:00:00+07:00", "endDate": "2026-12-21T17:00:00+07:00",
+ "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+ "location": {"@type": "Place", "name": "Hanoi Innovation Hub", "address": {"@type": "PostalAddress", "addressLocality": "C\u1ea7u Gi\u1ea5y", "addressRegion": "Hanoi", "addressCountry": "US"}}}</script>
+</head><body></body></html>
+"""
+
+
+def test_gdg_event_links_and_title():
+    assert event_links(CHAPTER_HTML) == [
+        "https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/",
+        "https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-gdg-devfest-hanoi-2026/",
+    ]
+    assert strip_site_suffix("GDG Ha Noi | Google Developer Groups") == "GDG Ha Noi"
 
 
 def test_gdg_parse_fixture():
     drafts = {d.source_event_id: d for d in GdgAdapter(None).parse(load_fixture("gdg_raw.json"))}
-    assert len(drafts) == 4
+    assert len(drafts) == 3
 
-    hack = drafts["5002"]
+    hack = drafts["google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi"]
+    assert hack.title == "Build with AI Hackathon Hanoi"
     assert hack.url == "https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/"
     assert hack.format == Format.OFFLINE
-    assert hack.city == HANOI
     assert hack.organizer == "GDG Ha Noi"
-    assert hack.tags == ["Hackathon"]
+    assert hack.venue == "Hanoi Innovation Hub"
+    assert hack.location_text == "Hanoi Innovation Hub, 1 Phố Ví Dụ, Cầu Giấy, Hanoi"  # bỏ addressCountry sai
+    assert hack.city is None  # có địa chỉ thì để bước lọc tự nhận ra Hà Nội
     assert hack.starts_at == datetime(2026, 12, 20, 1, tzinfo=UTC)
+    assert hack.ends_at == datetime(2026, 12, 21, 10, tzinfo=UTC)
     assert not hack.all_day
+    assert hack.image_url == "https://res.cloudinary.com/startup-grind/image/upload/build-with-ai.png"
 
-    assert drafts["5001"].image_url is None  # ảnh mặc định của GDG
-    assert drafts["5003"].format == Format.HYBRID
-    assert drafts["5004"].format == Format.ONLINE
+    hybrid = drafts["google-gdg-on-campus-hust-presents-hackathon-vietnam-2027"]
+    assert hybrid.format == Format.HYBRID
+    assert hybrid.venue == "Hanoi University of Science and Technology"
+    assert hybrid.image_url is None
+
+    online = drafts["google-gdg-on-campus-hust-presents-study-jam-gemini"]
+    assert online.format == Format.ONLINE
+    assert online.location_text is None and online.city == HANOI
 
 
-def test_gdg_fetch_finds_hanoi_chapters_and_their_events():
+def test_gdg_parse_skips_pages_without_event_jsonld():
+    raw = {"chapters": {}, "events": {"https://gdg.community.dev/events/details/x/": {"og": {"title": "X"}, "jsonld": []}}}
+    assert GdgAdapter(None).parse(raw) == []
+
+
+def test_gdg_fetch_reads_chapter_pages_and_only_hackathon_details():
+    requested = []
+
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/api/search/chapter/":
-            if request.url.params["q"] == "hanoi":
-                return httpx.Response(200, json={"results": [
-                    {"id": 101, "title": "GDG Ha Noi", "country": "Vietnam"},
-                    {"id": 103, "title": "GDG Ho Chi Minh", "country": "Vietnam"},
-                ]})
-            return httpx.Response(200, json={"results": [
-                {"id": 101, "title": "GDG Ha Noi", "country": "Vietnam"},
-                {"id": 102, "title": "GDG on Campus HUST - Hanoi, Vietnam", "country": "Vietnam"},
-            ]})
-        assert request.url.params["status"] == "Live"
-        chapter = request.url.path.rstrip("/").split("/")[-1]
-        return httpx.Response(200, json={"results": [{"id": int(chapter) * 10, "title": "Hackathon", "static_url": f"/e/{chapter}"}]})
+        requested.append(request.url.path)
+        if request.url.path == "/gdg-ha-noi/":
+            return httpx.Response(200, text=CHAPTER_HTML)
+        if request.url.path == "/gdg-chapter-da-doi-ten/":
+            return httpx.Response(404)
+        if "build-with-ai-hackathon" in request.url.path:
+            return httpx.Response(200, text=EVENT_HTML)
+        return httpx.Response(500)
 
-    raw = GdgAdapter(mock_http(handler), {"extra_chapter_ids": [200]}).fetch()
-    assert {c["id"] for c in raw["chapters"]} == {101, 102, 200}
-    assert set(raw["events"]) == {"101", "102", "200"}
+    robots = "User-agent: *\nDisallow: /api/\nCrawl-delay: 2\n"
+    adapter = GdgAdapter(mock_http(handler, robots=robots), {"chapters": ["gdg-ha-noi", "gdg-chapter-da-doi-ten"]})
+    raw = adapter.fetch()
+
+    # DevFest không giống hackathon nên không mở trang chi tiết; link cohost không bị mở lại
+    assert requested == [
+        "/gdg-ha-noi/",
+        "/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/",
+        "/gdg-chapter-da-doi-ten/",
+    ]
+    assert raw["chapters"]["gdg-ha-noi"]["title"] == "GDG Ha Noi"
+    assert raw["chapters"]["gdg-chapter-da-doi-ten"]["error"] == 404
+    [draft] = adapter.parse(raw)
+    assert draft.title == "Build with AI Hackathon Hanoi"
+    assert draft.location_text == "Hanoi Innovation Hub, Cầu Giấy, Hanoi"
+
+
+def test_gdg_api_is_never_called():
+    """robots.txt của GDG cấm /api/: adapter chỉ được đọc trang HTML công khai."""
+    paths = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        return httpx.Response(200, text=CHAPTER_HTML if request.url.path.count("/") == 2 else EVENT_HTML)
+
+    GdgAdapter(mock_http(handler, robots="User-agent: *\nDisallow: /api/\n")).fetch()
+    assert paths and not any(p.startswith("/api/") for p in paths)

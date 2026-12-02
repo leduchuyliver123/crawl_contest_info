@@ -68,3 +68,16 @@ def test_user_agent_is_sent():
     http = PoliteClient(httpx.Client(transport=httpx.MockTransport(route)), user_agent="test-bot/1.0", sleep=lambda _: None)
     http.get("https://example.com/x")
     assert seen == ["test-bot/1.0", "test-bot/1.0"]
+
+
+def test_crawl_delay_from_robots_is_respected():
+    sleeps: list[float] = []
+    http = _client(
+        lambda r: httpx.Response(200, text="User-agent: *\nCrawl-delay: 2\n"),
+        sleeps=sleeps,
+        clock=lambda: 100.0,
+    )
+    http.min_interval = 0.5
+    http.get("https://example.com/a")
+    http.get("https://example.com/b")
+    assert sleeps == [2.0, 2.0]  # Crawl-delay 2 giây lớn hơn min_interval 0.5 giây
