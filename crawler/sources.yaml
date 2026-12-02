@@ -1,0 +1,27 @@
+# Danh sách nguồn dữ liệu.
+#   enabled        : false để tắt nguồn mà không phải xoá code
+#   auto_approve   : true -> cuộc thi hiện lên web ngay; false -> vào hàng chờ admin duyệt
+#   include_online : giữ cả hackathon online (gắn nhãn "Online" để lọc riêng)
+#   min_interval   : số giây tối thiểu giữa hai request tới cùng tên miền
+#   options        : tham số riêng của từng adapter
+
+devpost:
+  enabled: true
+  auto_approve: true
+  include_online: true
+  min_interval: 1.5
+  options:
+    statuses: [open, upcoming]
+    max_pages: 30          # Devpost trả 9 cuộc thi mỗi trang
+    searches: [vietnam, hanoi]
+    search_max_pages: 3
+
+gdg:
+  enabled: true
+  auto_approve: true
+  include_online: true
+  min_interval: 1.0
+  options:
+    chapter_queries: [hanoi, "ha noi"]
+    extra_chapter_ids: []  # thêm id chapter nếu ô tìm kiếm bỏ sót
+    page_size: 20

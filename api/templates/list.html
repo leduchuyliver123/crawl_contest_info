@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form class="toolbar" method="get" action="/">
+  <nav class="tabs" aria-label="Lọc theo khu vực">
+    <a href="/{% if q %}?q={{ q | urlencode }}{% endif %}" class="{{ 'active' if not scope }}">Tất cả</a>
+    <a href="/?scope=hanoi{% if q %}&q={{ q | urlencode }}{% endif %}" class="{{ 'active' if scope == 'hanoi' }}">Hà Nội</a>
+    <a href="/?scope=online{% if q %}&q={{ q | urlencode }}{% endif %}" class="{{ 'active' if scope == 'online' }}">Online</a>
+  </nav>
+  {% if scope %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên, ban tổ chức, chủ đề…" aria-label="Tìm kiếm">
+  <button type="submit">Tìm</button>
+</form>
+
+<p class="count">{{ total }} cuộc thi{% if q %} khớp với “{{ q }}”{% endif %}</p>
+
+{% if not items %}
+  <p class="empty">Chưa có cuộc thi nào. Hãy chạy crawler: <code>python -m crawler.run --all</code></p>
+{% endif %}
+
+<ul class="cards">
+  {% for h in items %}
+  <li class="card">
+    <div class="card-body">
+      <div class="badges">
+        <span class="badge badge-{{ h.format or 'offline' }}">{{ where_label(h) }}</span>
+        <span class="badge badge-status-{{ h.status }}">{{ STATUS_LABEL.get(h.status, h.status) }}</span>
+      </div>
+      <h2><a href="/hackathon/{{ h.slug }}">{{ h.title }}</a></h2>
+      {% if h.organizer %}<p class="organizer">{{ h.organizer }}</p>{% endif %}
+      <p class="meta">
+        <span>{{ fmt_range(h) }}</span>
+        {% if h.registration_deadline and h.status in ('upcoming', 'open') %}
+          <span>· Hạn: {{ fmt_date(h.registration_deadline, h.all_day) }}
+            {% set left = days_left(h.registration_deadline) %}{% if left %}({{ left }}){% endif %}</span>
+        {% endif %}
+        {% if h.prize_text %}<span>· Giải thưởng: {{ h.prize_text }}</span>{% endif %}
+      </p>
+      {% if h.tags %}<p class="tags">{% for t in h.tags %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
+    </div>
+    <a class="go" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang cuộc thi ↗</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if prev_url or next_url %}
+<nav class="pager">
+  {% if prev_url %}<a href="{{ prev_url }}">← Trang trước</a>{% endif %}
+  <span>Trang {{ page }}/{{ pages }}</span>
+  {% if next_url %}<a href="{{ next_url }}">Trang sau →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

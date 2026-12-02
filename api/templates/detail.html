@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ h.title }} · Hackathon Hà Nội{% endblock %}
+{% block description %}{{ h.title }}{% if h.organizer %} – {{ h.organizer }}{% endif %}. {{ fmt_range(h) }}.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
+
+{% block content %}
+<p><a href="/">← Tất cả cuộc thi</a></p>
+<article class="detail">
+  <div class="badges">
+    <span class="badge badge-{{ h.format or 'offline' }}">{{ where_label(h) }}</span>
+    <span class="badge badge-status-{{ h.status }}">{{ STATUS_LABEL.get(h.status, h.status) }}</span>
+  </div>
+  <h1>{{ h.title }}</h1>
+
+  <dl class="facts">
+    {% if h.organizer %}<dt>Ban tổ chức</dt><dd>{{ h.organizer }}</dd>{% endif %}
+    <dt>Thời gian</dt><dd>{{ fmt_range(h) }}</dd>
+    {% if h.registration_deadline %}
+      <dt>Hạn tham gia</dt>
+      <dd>{{ fmt_datetime(h.registration_deadline, h.all_day) }}
+        {% set left = days_left(h.registration_deadline) %}{% if left %}({{ left }}){% endif %}</dd>
+    {% endif %}
+    <dt>Hình thức</dt><dd>{{ FORMAT_LABEL.get(h.format, 'Chưa rõ') }}</dd>
+    {% if h.venue or h.location_text or h.city %}<dt>Địa điểm</dt><dd>{{ h.venue or h.location_text or h.city }}</dd>{% endif %}
+    {% if h.prize_text %}<dt>Giải thưởng</dt><dd>{{ h.prize_text }}</dd>{% endif %}
+    {% if h.tags %}<dt>Chủ đề</dt><dd>{% for t in h.tags %}<span class="tag">{{ t }}</span>{% endfor %}</dd>{% endif %}
+  </dl>
+
+  {% if h.summary %}<p class="summary">{{ h.summary }}</p>{% endif %}
+
+  <p><a class="go go-big" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang cuộc thi ↗</a></p>
+  <p class="source">Nguồn: {{ h.source.name }} · cập nhật lúc {{ fmt_datetime(h.updated_at) }}</p>
+</article>
+{% endblock %}

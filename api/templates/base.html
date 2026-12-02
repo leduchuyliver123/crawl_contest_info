@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hackathon Hà Nội{% endblock %}</title>
+  <meta name="description" content="{% block description %}Tổng hợp hackathon tổ chức ở Hà Nội và hackathon online, kèm link đăng ký gốc.{% endblock %}">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">Hackathon Hà Nội</a>
+      <span class="tagline">Tổng hợp hackathon ở Hà Nội và online</span>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      Thông tin được tổng hợp tự động từ các nguồn công khai và có thể thay đổi.
+      Luôn kiểm tra trang gốc của ban tổ chức trước khi đăng ký.
+      · <a href="/docs">API</a>
+    </div>
+  </footer>
+</body>
+</html>
