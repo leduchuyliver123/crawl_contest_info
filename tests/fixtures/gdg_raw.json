@@ -1,0 +1,53 @@
+{
+  "_note": "Dữ liệu mẫu TỔNG HỢP theo định dạng API của gdg.community.dev (id và tên sự kiện là giả). Chạy 'python -m crawler.run --source gdg --save-raw' để lấy dữ liệu thật.",
+  "chapters": [
+    {"id": 101, "title": "GDG Ha Noi", "country": "Vietnam"},
+    {"id": 102, "title": "GDG on Campus Hanoi University of Science & Technology - Hanoi, Vietnam", "country": "Vietnam"}
+  ],
+  "events": {
+    "101": [
+      {
+        "id": 5001,
+        "title": "Google I/O Extended Hanoi 2027",
+        "start_date": "2027-06-20T01:00:00Z",
+        "end_date": "2027-06-20T05:00:00Z",
+        "static_url": "https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-google-io-extended-hanoi-2027/",
+        "picture": "https://res.cloudinary.com/startup-grind/image/upload/DefaultEventThumbnail.png",
+        "audience_type": "IN_PERSON",
+        "chapter_title": "GDG Ha Noi"
+      },
+      {
+        "id": 5002,
+        "title": "Build with AI Hackathon Hanoi",
+        "start_date": "2026-12-20T01:00:00Z",
+        "end_date": "2026-12-21T10:00:00Z",
+        "static_url": "/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/",
+        "picture": "https://res.cloudinary.com/startup-grind/image/upload/build-with-ai.png",
+        "audience_type": "IN_PERSON",
+        "chapter_title": "GDG Ha Noi",
+        "event_type_title": "Hackathon"
+      }
+    ],
+    "102": [
+      {
+        "id": 5003,
+        "title": "GDG on Campus Hackathon Vietnam 2027",
+        "start_date": "2027-03-14T00:30:00Z",
+        "end_date": "2027-03-15T11:00:00Z",
+        "static_url": "https://gdg.community.dev/events/details/google-gdg-on-campus-hust-presents-hackathon-vietnam-2027/",
+        "picture": null,
+        "audience_type": "HYBRID",
+        "chapter_title": "GDG on Campus Hanoi University of Science & Technology - Hanoi, Vietnam"
+      },
+      {
+        "id": 5004,
+        "title": "Online Study Jam: Gemini API",
+        "start_date": "2026-12-10T12:00:00Z",
+        "end_date": "2026-12-10T14:00:00Z",
+        "static_url": "https://gdg.community.dev/events/details/google-gdg-on-campus-hust-presents-study-jam-gemini/",
+        "audience_type": "VIRTUAL",
+        "chapter_title": "GDG on Campus Hanoi University of Science & Technology - Hanoi, Vietnam"
+      }
+    ]
+  }
+}

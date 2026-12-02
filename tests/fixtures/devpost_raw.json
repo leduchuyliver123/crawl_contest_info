@@ -1,0 +1,81 @@
+{
+  "_note": "Dữ liệu mẫu TỔNG HỢP theo đúng định dạng API devpost.com/api/hackathons (tên cuộc thi là giả). Chạy 'python -m crawler.run --source devpost --save-raw' để lấy dữ liệu thật.",
+  "pages": [
+    {
+      "hackathons": [
+        {
+          "id": 910001,
+          "title": "Hanoi AI Builders Hackathon 2026",
+          "url": "https://hanoi-ai-builders.devpost.com/",
+          "displayed_location": {"icon": "map-marker-alt", "location": "Hanoi, Vietnam"},
+          "open_state": "upcoming",
+          "submission_period_dates": "Dec 19 - 21, 2026",
+          "themes": [{"id": 1, "name": "Machine Learning/AI"}, {"id": 23, "name": "Beginner Friendly"}],
+          "prize_amount": "$<span data-currency-value>2,000</span>",
+          "organization_name": "Hanoi AI Builders",
+          "thumbnail_url": "//d112y698adiu2z.cloudfront.net/photos/production/challenge_thumbnails/000/000/001/datas/medium_square.png",
+          "registrations_count": 120,
+          "invite_only": false
+        },
+        {
+          "id": 910002,
+          "title": "Global Climate Code Challenge",
+          "url": "https://climate-code.devpost.com/",
+          "displayed_location": {"icon": "globe", "location": "Online"},
+          "open_state": "open",
+          "submission_period_dates": "Nov 10, 2026 - Jan 15, 2027",
+          "themes": [{"id": 5, "name": "Social Good"}],
+          "prize_amount": "$<span data-currency-value>10,000</span>",
+          "organization_name": "Climate Code Org",
+          "thumbnail_url": "https://d2dmyh35ffsxbl.cloudfront.net/assets/defaults/thumbnail-placeholder-abc.gif",
+          "invite_only": false
+        },
+        {
+          "id": 910003,
+          "title": "Saigon Fintech Hack",
+          "url": "https://saigon-fintech.devpost.com/",
+          "displayed_location": {"icon": "map-marker-alt", "location": "Ho Chi Minh City, Vietnam"},
+          "open_state": "upcoming",
+          "submission_period_dates": "Jan 09 - 11, 2027",
+          "themes": [{"id": 8, "name": "Fintech"}],
+          "prize_amount": "$<span data-currency-value>0</span>",
+          "organization_name": "Saigon Fintech Club",
+          "invite_only": false
+        },
+        {
+          "id": 910004,
+          "title": "Mekong Data Sprint",
+          "url": "https://mekong-data.devpost.com/",
+          "displayed_location": {"icon": "map-marker-alt", "location": "Can Tho University + Online"},
+          "open_state": "upcoming",
+          "submission_period_dates": "Dec 15, 2026 - Jan 10, 2027",
+          "themes": [],
+          "prize_amount": "",
+          "organization_name": "Mekong Data",
+          "invite_only": false
+        },
+        {
+          "id": 910005,
+          "title": "Corp Internal Hack Week",
+          "url": "https://corp-internal.devpost.com/",
+          "displayed_location": {"icon": "globe", "location": "Online"},
+          "open_state": "open",
+          "submission_period_dates": "Dec 01 - 05, 2026",
+          "invite_only": true
+        },
+        {
+          "id": 910006,
+          "title": "🚀 Cầu Giấy Student Hack",
+          "url": "https://caugiay-student-hack.devpost.com/?ref_feature=challenge&utm_source=devpost",
+          "displayed_location": {"icon": "map-marker-alt", "location": "Cầu Giấy, Viet Nam"},
+          "open_state": "upcoming",
+          "submission_period_dates": "Jan 16 - 17, 2027",
+          "themes": [{"id": 19, "name": "Education"}],
+          "organization_name": "Student Tech Club",
+          "invite_only": false
+        }
+      ],
+      "meta": {"total_count": 6, "per_page": 9}
+    }
+  ]
+}

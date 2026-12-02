@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8
+httpx2  # TestClient của Starlette dùng gói này
