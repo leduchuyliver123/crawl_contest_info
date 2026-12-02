@@ -21,11 +21,14 @@ _DISTRICTS = re.compile(
 _VIETNAM = re.compile(r"\b(viet ?nam)\b")
 
 
+def looks_like_hackathon(text: str | None) -> bool:
+    return bool(_HACKATHON.search(fold(text)))
+
+
 def is_hackathon(draft: EventDraft) -> bool:
     if draft.is_hackathon:
         return True
-    text = fold(" ".join([draft.title, draft.description or "", " ".join(draft.tags)]))
-    return bool(_HACKATHON.search(text))
+    return looks_like_hackathon(" ".join([draft.title, draft.description or "", " ".join(draft.tags)]))
 
 
 def mentions_hanoi(text: str | None) -> bool:

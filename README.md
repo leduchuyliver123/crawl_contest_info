@@ -7,11 +7,11 @@ Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thi�
 ## Trạng thái: Giai đoạn 1 (Nền móng)
 
 - [x] Model CSDL (`hackathons`, `sources`, `crawl_runs`, `submissions`), chạy được trên SQLite và PostgreSQL
-- [x] Adapter **Devpost** (JSON API công khai) và **GDG Community** (các chapter GDG ở Hà Nội)
+- [x] Adapter **Devpost** (JSON API công khai) và **GDG Community** (đọc trang công khai của các chapter GDG ở Hà Nội và dữ liệu JSON-LD của từng sự kiện)
 - [x] Pipeline: chuẩn hoá → lọc hackathon → lọc Hà Nội/online → gộp trùng → lưu → tính trạng thái
-- [x] Crawler tôn trọng `robots.txt` và giãn cách request
+- [x] Crawler tôn trọng `robots.txt` (kể cả `Crawl-delay`) và giãn cách request
 - [x] API JSON + trang danh sách và trang chi tiết (bản thô, FastAPI + Jinja2)
-- [x] Test (63 test), CI và workflow crawl định kỳ trên GitHub Actions
+- [x] Test (66 test), CI và workflow crawl định kỳ trên GitHub Actions
 
 Cổng 1: dữ liệu thật từ 2 nguồn hiện đúng trên web. Cách kiểm tra xem ở mục [Chạy crawler thật](#chạy-crawler-thật).
 
@@ -35,6 +35,7 @@ crawler/
     dedup.py            nhận ra cùng một cuộc thi ở nhiều nguồn
     store.py            thêm / cập nhật / gộp, tính trạng thái
   http.py               HTTP client: robots.txt + giãn cách request
+  jsonld.py             đọc JSON-LD (schema.org/Event) và thẻ Open Graph trong trang HTML
   dates.py              đọc ngày giờ từ các định dạng của nguồn
   sources.yaml          bật/tắt nguồn, tham số từng nguồn
   run.py                dòng lệnh chạy crawler
@@ -125,13 +126,14 @@ Chuỗi kết nối dạng `postgresql://...` từ Supabase hay Neon dán thẳn
 
 ## Thêm một nguồn mới
 
-1. Tạo `crawler/adapters/<ten>.py` với lớp con của `SourceAdapter`: `fetch()` gọi mạng qua `self.http` (đã có robots.txt và giãn cách) rồi trả về dữ liệu thô dạng JSON; `parse()` chuyển dữ liệu thô thành `EventDraft`, không gọi mạng.
+1. Tạo `crawler/adapters/<ten>.py` với lớp con của `SourceAdapter`: `fetch()` gọi mạng qua `self.http` (đã có robots.txt và giãn cách) rồi trả về dữ liệu thô dạng JSON; `parse()` chuyển dữ liệu thô thành `EventDraft`, không gọi mạng. Nếu trang có JSON-LD kiểu Event (GDG, Luma...), dùng các hàm trong `crawler/jsonld.py`.
 2. Đăng ký adapter trong `crawler/adapters/__init__.py` và khai báo trong `crawler/sources.yaml`.
 3. Chạy `python -m crawler.run --source <ten> --save-raw --dry-run`, lấy file trong `data/raw/` làm fixture, rồi viết test cho `parse()`.
 
 ## Lưu ý về dữ liệu
 
 - **Devpost** không công bố API chính thức. Adapter dùng endpoint mà chính trang devpost.com gọi, nên có thể hỏng khi Devpost thay đổi. Khi đó test và `crawl_runs` sẽ báo lỗi.
+- **GDG**: robots.txt của gdg.community.dev cấm `/api/` và yêu cầu `Crawl-delay: 2`, nên adapter chỉ đọc trang chapter và trang chi tiết sự kiện. Danh sách chapter nằm ở `options.chapters` trong `sources.yaml`; chapter mới ở Hà Nội cần được thêm tay.
 - Devpost có rất nhiều hackathon online toàn cầu. Muốn bỏ bớt thì đặt `include_online: false` cho `devpost` trong `sources.yaml`.
 - Crawler **tuân theo robots.txt**: nếu nguồn không cho phép, lần chạy ghi lỗi `robots.txt không cho phép...` và bỏ qua nguồn đó, không lách.
 - Chỉ lưu tên tổ chức và thông tin sự kiện; **không lưu** tên, email, số điện thoại cá nhân hay danh sách người tham gia (Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15).

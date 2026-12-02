@@ -35,8 +35,11 @@ def test_list_and_filters(client):
     assert set(slugs(client.get("/api/hackathons?scope=online"))) == {
         "global-climate-code-challenge-2026", "mekong-data-sprint-2026", "gdg-on-campus-hackathon-vietnam-2027",
     }
-    assert slugs(client.get("/api/hackathons?q=cau giay")) == ["cau-giay-student-hack-2027"]
-    assert slugs(client.get("/api/hackathons?q=Cầu Giấy")) == ["cau-giay-student-hack-2027"]
+    # Tìm không dấu, khớp cả tên lẫn địa điểm (sự kiện GDG tổ chức ở Cầu Giấy)
+    both = ["build-with-ai-hackathon-hanoi-2026", "cau-giay-student-hack-2027"]
+    assert slugs(client.get("/api/hackathons?q=cau giay")) == both
+    assert slugs(client.get("/api/hackathons?q=Cầu Giấy")) == both
+    assert slugs(client.get("/api/hackathons?q=student cau giay")) == ["cau-giay-student-hack-2027"]
     assert slugs(client.get("/api/hackathons?tag=education")) == ["cau-giay-student-hack-2027"]
     assert slugs(client.get("/api/hackathons?format=hybrid")) == ["mekong-data-sprint-2026", "gdg-on-campus-hackathon-vietnam-2027"]
 

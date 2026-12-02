@@ -20,8 +20,14 @@ gdg:
   enabled: true
   auto_approve: true
   include_online: true
-  min_interval: 1.0
+  min_interval: 2.0        # robots.txt của gdg.community.dev yêu cầu Crawl-delay: 2
   options:
-    chapter_queries: [hanoi, "ha noi"]
-    extra_chapter_ids: []  # thêm id chapter nếu ô tìm kiếm bỏ sót
-    page_size: 20
+    # Đường dẫn trang chapter: https://gdg.community.dev/<chapter>/
+    # Thêm chapter mới ở Hà Nội vào đây (ví dụ GDG on Campus của trường bạn).
+    chapters:
+      - gdg-ha-noi
+      - gdg-cloud-hanoi
+      - gdg-on-campus-hanoi-university-of-science-technology-hanoi-vietnam
+      - gdg-on-campus-posts-and-telecommunications-institute-of-technology-hanoi-vietnam
+      - gdg-on-campus-vinuniversity-hanoi-vietnam
+    prefilter_by_slug: true  # chỉ mở trang chi tiết của sự kiện có tên giống hackathon
