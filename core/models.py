@@ -9,7 +9,7 @@ from sqlalchemy import JSON, Boolean, ForeignKey, Index, Integer, String, Text, 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base, UTCDateTime
-from core.schemas import QueueState, ReviewState, Status
+from core.schemas import Kind, QueueState, ReviewState, Status
 
 
 def utcnow() -> datetime:
@@ -31,7 +31,8 @@ class Source(Base):
 
 
 class Hackathon(Base):
-    """Một cuộc thi. Mỗi cuộc thi chỉ có một dòng dù xuất hiện ở nhiều nguồn."""
+    """Một sự kiện (hackathon, workshop, meetup...). Mỗi sự kiện chỉ có một dòng dù xuất hiện
+    ở nhiều nguồn. Tên bảng giữ là "hackathons" để không phải đổi dữ liệu cũ."""
 
     __tablename__ = "hackathons"
     __table_args__ = (
@@ -42,6 +43,8 @@ class Hackathon(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     slug: Mapped[str] = mapped_column(String(120), unique=True)
     title: Mapped[str] = mapped_column(String(300))
+    # Loại sự kiện. server_default để CSDL cũ (chỉ có hackathon) được thêm cột này tự động
+    kind: Mapped[str] = mapped_column(String(20), default=Kind.HACKATHON, server_default=Kind.HACKATHON)
     url: Mapped[str] = mapped_column(String(1000), unique=True)  # link gốc trả về cho người dùng
     organizer: Mapped[str | None] = mapped_column(String(300))
     summary: Mapped[str | None] = mapped_column(Text)

@@ -23,7 +23,7 @@ from api.deps import get_session
 from api.formatting import LOCAL, to_local
 from api.routers.pages import templates
 from core.models import CrawlRun, Hackathon, Lead, Source, Submission
-from core.schemas import EventDraft, Format, QueueState, ReviewState
+from core.schemas import EventDraft, Format, Kind, QueueState, ReviewState
 from core.text import fold
 from crawler.dates import day_end, day_start
 from crawler.http import RobotsDisallowed
@@ -201,7 +201,7 @@ def edit_form(
     }
     return templates.TemplateResponse(
         request, "admin/edit.html",
-        {"h": row, "times": times, "msg": msg, "csrf": _csrf_token(password), "formats": Format.ALL},
+        {"h": row, "times": times, "msg": msg, "csrf": _csrf_token(password), "formats": Format.ALL, "kinds": Kind.ALL},
     )
 
 
@@ -210,6 +210,7 @@ def edit_save(
     hackathon_id: str,
     title: str = Form(...),
     url: str = Form(...),
+    kind: str = Form(Kind.HACKATHON),
     organizer: str = Form(""),
     summary: str = Form(""),
     format: str = Form(Format.OFFLINE),
@@ -229,15 +230,15 @@ def edit_save(
     row = session.get(Hackathon, hackathon_id)
     if row is None:
         raise HTTPException(404)
-    if format not in Format.ALL or review_state not in (ReviewState.PENDING, ReviewState.APPROVED, ReviewState.REJECTED):
+    if kind not in Kind.ALL or format not in Format.ALL or review_state not in (ReviewState.PENDING, ReviewState.APPROVED, ReviewState.REJECTED):
         raise HTTPException(422, "Giá trị không hợp lệ")
     if not title.strip() or urlsplit(url.strip()).scheme not in ("http", "https"):
         raise HTTPException(422, "Cần có tên và link bắt đầu bằng http(s)://")
     new_url = canonical_url(url)
     if new_url != row.url and session.scalar(select(Hackathon.id).where(Hackathon.url == new_url)):
-        return _back("Link này đã thuộc một cuộc thi khác.", f"/admin/hackathons/{row.id}")
+        return _back("Link này đã thuộc một sự kiện khác.", f"/admin/hackathons/{row.id}")
 
-    row.title, row.url = title.strip(), new_url
+    row.title, row.url, row.kind = title.strip(), new_url, kind
     row.organizer = organizer.strip() or None
     row.summary = summary.strip() or None
     row.format, row.city = format, city.strip() or None

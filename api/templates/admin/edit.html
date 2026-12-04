@@ -9,17 +9,22 @@
 <h1>{{ h.title }}</h1>
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}
 <p class="muted">Nguồn: {{ h.source.name }} · trạng thái: {{ STATUS_LABEL.get(h.status, h.status) }}.
-  Lưu ý: với cuộc thi lấy tự động, lần crawl sau sẽ ghi đè các trường lấy từ nguồn.</p>
+  Lưu ý: với sự kiện lấy tự động, lần crawl sau sẽ ghi đè các trường lấy từ nguồn.</p>
 
 <form class="form" method="post" action="/admin/hackathons/{{ h.id }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>Tên cuộc thi <input type="text" name="title" required value="{{ h.title }}"></label>
+  <label>Tên sự kiện <input type="text" name="title" required value="{{ h.title }}"></label>
   <label>Link đăng ký gốc <input type="url" name="url" required value="{{ h.url }}"></label>
   <label>Ban tổ chức <input type="text" name="organizer" value="{{ h.organizer or '' }}"></label>
   <label>Tóm tắt (tự viết ngắn gọn, không chép thể lệ)
     <textarea name="summary" rows="4" maxlength="1000">{{ h.summary or '' }}</textarea></label>
 
   <div class="grid-2">
+    <label>Loại sự kiện
+      <select name="kind">
+        {% for k in kinds %}<option value="{{ k }}" {{ 'selected' if h.kind == k }}>{{ KIND_LABEL[k] }}</option>{% endfor %}
+      </select>
+    </label>
     <label>Hình thức
       <select name="format">
         {% for f in formats %}<option value="{{ f }}" {{ 'selected' if h.format == f }}>{{ FORMAT_LABEL[f] }}</option>{% endfor %}

@@ -5,9 +5,10 @@
 {% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
 
 {% block content %}
-<p><a href="/">← Tất cả cuộc thi</a></p>
+<p><a href="/">← Tất cả sự kiện</a></p>
 <article class="detail">
   <div class="badges">
+    <span class="badge badge-kind badge-kind-{{ h.kind }}">{{ KIND_LABEL.get(h.kind, 'Sự kiện') }}</span>
     <span class="badge badge-{{ h.format or 'offline' }}">{{ where_label(h) }}</span>
     <span class="badge badge-status-{{ h.status }}">{{ STATUS_LABEL.get(h.status, h.status) }}</span>
   </div>
@@ -29,7 +30,7 @@
 
   {% if h.summary %}<p class="summary">{{ h.summary }}</p>{% endif %}
 
-  <p><a class="go go-big" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang cuộc thi ↗</a></p>
+  <p><a class="go go-big" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang đăng ký ↗</a></p>
   <p class="source">Nguồn: {{ h.source.name }} · cập nhật lúc {{ fmt_datetime(h.updated_at) }}</p>
 </article>
 {% endblock %}

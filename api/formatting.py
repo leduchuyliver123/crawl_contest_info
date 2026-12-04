@@ -8,11 +8,18 @@ from zoneinfo import ZoneInfo
 
 from core.config import HANOI, LOCAL_TZ
 from core.models import Hackathon
-from core.schemas import Format
+from core.schemas import Format, Kind
 
 LOCAL = ZoneInfo(LOCAL_TZ)
 
 FORMAT_LABEL = {Format.OFFLINE: "Trực tiếp", Format.ONLINE: "Online", Format.HYBRID: "Hybrid"}
+KIND_LABEL = {
+    Kind.HACKATHON: "Hackathon",
+    Kind.WORKSHOP: "Workshop",
+    Kind.MEETUP: "Meetup",
+    Kind.CONFERENCE: "Hội thảo",
+    Kind.OTHER: "Sự kiện",
+}
 STATUS_LABEL = {
     "upcoming": "Sắp diễn ra",
     "open": "Đang mở",

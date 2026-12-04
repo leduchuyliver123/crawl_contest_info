@@ -18,7 +18,8 @@ class HackathonOut(BaseModel):
 
     slug: str
     title: str
-    url: str  # link gốc của cuộc thi
+    kind: str  # hackathon / workshop / meetup / conference / other
+    url: str  # link gốc của sự kiện
     organizer: str | None
     summary: str | None
     format: str | None

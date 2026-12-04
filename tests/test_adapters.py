@@ -123,7 +123,7 @@ def test_gdg_parse_fixture():
     assert hack.organizer == "GDG Ha Noi"
     assert hack.venue == "Hanoi Innovation Hub"
     assert hack.location_text == "Hanoi Innovation Hub, 1 Phố Ví Dụ, Cầu Giấy, Hanoi"  # bỏ addressCountry sai
-    assert hack.city is None  # có địa chỉ thì để bước lọc tự nhận ra Hà Nội
+    assert hack.city == HANOI  # chapter ở Hà Nội, địa chỉ không nhắc thành phố khác
     assert hack.starts_at == datetime(2026, 12, 20, 1, tzinfo=UTC)
     assert hack.ends_at == datetime(2026, 12, 21, 10, tzinfo=UTC)
     assert not hack.all_day
@@ -158,7 +158,9 @@ def test_gdg_fetch_reads_chapter_pages_and_only_hackathon_details():
         return httpx.Response(500)
 
     robots = "User-agent: *\nDisallow: /api/\nCrawl-delay: 2\n"
-    adapter = GdgAdapter(mock_http(handler, robots=robots), {"chapters": ["gdg-ha-noi", "gdg-chapter-da-doi-ten"]})
+    adapter = GdgAdapter(
+        mock_http(handler, robots=robots), {"chapters": ["gdg-ha-noi", "gdg-chapter-da-doi-ten"], "only_hackathons": True}
+    )
     raw = adapter.fetch()
 
     # DevFest không giống hackathon nên không mở trang chi tiết; link cohost không bị mở lại
@@ -184,3 +186,29 @@ def test_gdg_api_is_never_called():
 
     GdgAdapter(mock_http(handler, robots="User-agent: *\nDisallow: /api/\n")).fetch()
     assert paths and not any(p.startswith("/api/") for p in paths)
+
+
+def test_gdg_fetch_reads_all_events_by_default_and_skips_broken_pages():
+    requested = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/gdg-ha-noi/":
+            return httpx.Response(200, text=CHAPTER_HTML)
+        if "build-with-ai-hackathon" in request.url.path:
+            return httpx.Response(200, text=EVENT_HTML)
+        return httpx.Response(500)  # trang DevFest đang lỗi
+
+    raw = GdgAdapter(mock_http(handler), {"chapters": ["gdg-ha-noi"]}).fetch()
+    assert "/events/details/google-gdg-ha-noi-presents-gdg-devfest-hanoi-2026/" in requested
+    assert list(raw["events"]) == ["https://gdg.community.dev/events/details/google-gdg-ha-noi-presents-build-with-ai-hackathon-hanoi/"]
+
+    capped = []
+    GdgAdapter(mock_http(lambda r: capped.append(r.url.path) or (httpx.Response(200, text=CHAPTER_HTML) if r.url.path == "/gdg-ha-noi/" else httpx.Response(200, text=EVENT_HTML))),
+               {"chapters": ["gdg-ha-noi"], "max_events_per_chapter": 1}).fetch()
+    assert len(capped) == 2  # trang chapter + đúng 1 trang chi tiết
+
+
+def test_gdg_drafts_are_marked_as_tech():
+    drafts = GdgAdapter(None).parse(load_fixture("gdg_raw.json"))
+    assert all(d.is_tech for d in drafts)

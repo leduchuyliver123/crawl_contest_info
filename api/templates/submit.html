@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Gửi cuộc thi · Hackathon Hà Nội{% endblock %}
+{% block title %}Gửi sự kiện · Hackathon Hà Nội{% endblock %}
 
 {% block content %}
-<p><a href="/">← Tất cả cuộc thi</a></p>
-<h1>Gửi một hackathon</h1>
+<p><a href="/">← Tất cả sự kiện</a></p>
+<h1>Gửi một sự kiện</h1>
 
 {% if done %}
   <div class="notice">
     {% if already %}
-      Cuộc thi này đã có trên trang rồi. Cảm ơn bạn!
+      Sự kiện này đã có trên trang rồi. Cảm ơn bạn!
     {% else %}
-      Đã nhận link, cảm ơn bạn! Cuộc thi sẽ hiện lên sau khi được kiểm tra.
+      Đã nhận link, cảm ơn bạn! Sự kiện sẽ hiện lên sau khi được kiểm tra.
     {% endif %}
   </div>
-  <p><a href="/submit">Gửi thêm cuộc thi khác</a></p>
+  <p><a href="/submit">Gửi thêm sự kiện khác</a></p>
 {% else %}
-  <p>Biết một hackathon ở Hà Nội hoặc online mà trang chưa có? Gửi link trang đăng ký của cuộc thi
-     (trang của ban tổ chức, Luma, Devpost...). Cuộc thi sẽ hiện lên sau khi được kiểm tra.</p>
+  <p>Biết một hackathon (ở Hà Nội hoặc online), hoặc một workshop, meetup về lập trình ở Hà Nội mà trang chưa có?
+     Gửi link trang đăng ký của sự kiện (trang của ban tổ chức, Luma, Devpost...). Sự kiện sẽ hiện lên sau khi được kiểm tra.</p>
 
   {% if errors %}
     <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>

@@ -95,6 +95,72 @@
         "is_personal": false,
         "location": null
       }
+    },
+    {
+      "event": {
+        "api_id": "evt-hn3",
+        "name": "Cozy Zine-making session",
+        "url": "cozy-zine",
+        "start_at": "2026-12-13T08:00:00.000Z",
+        "end_at": "2026-12-13T10:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "offline",
+        "geo_address_info": {
+          "address": "Tạ Hiện",
+          "city": "Hà Nội",
+          "city_state": "Hoàn Kiếm, Hà Nội",
+          "country": "Vietnam",
+          "country_code": "VN"
+        }
+      },
+      "calendar": {
+        "api_id": "cal-ART",
+        "name": "Hanoi Art Club",
+        "is_personal": false,
+        "location": null
+      }
+    },
+    {
+      "event": {
+        "api_id": "evt-on2",
+        "name": "Flutter Workshop Online",
+        "url": "flutter-online",
+        "start_at": "2026-12-19T12:00:00.000Z",
+        "end_at": "2026-12-19T14:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "zoom",
+        "geo_address_info": null
+      },
+      "calendar": {
+        "api_id": "cal-FL",
+        "name": "Flutter Vietnam",
+        "is_personal": false,
+        "location": null
+      }
+    },
+    {
+      "event": {
+        "api_id": "evt-hn4",
+        "name": "Python Hanoi Workshop: FastAPI từ A tới Z",
+        "url": "python-hanoi-fastapi",
+        "start_at": "2026-12-26T02:00:00.000Z",
+        "end_at": "2026-12-26T05:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "offline",
+        "geo_address_info": {
+          "address": "Đại học Công nghệ - ĐHQGHN",
+          "city": "Hà Nội",
+          "city_state": "Cầu Giấy, Hà Nội",
+          "country": "Vietnam",
+          "country_code": "VN"
+        }
+      },
+      "calendar": {
+        "api_id": "cal-PYHN",
+        "name": "Python Hanoi",
+        "is_personal": false,
+        "location": null
+      }
     }
   ],
   "details": {

@@ -86,7 +86,7 @@ def test_html_pages(client):
     assert home.status_code == 200
     assert "Hanoi AI Builders Hackathon 2026" in home.text
     assert 'href="https://hanoi-ai-builders.devpost.com" target="_blank"' in home.text
-    assert "Đến trang cuộc thi" in home.text
+    assert "Đến trang đăng ký" in home.text
 
     hanoi_only = client.get("/?scope=hanoi").text
     assert "Global Climate Code Challenge" not in hanoi_only

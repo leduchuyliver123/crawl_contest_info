@@ -68,7 +68,7 @@ def test_draft_from_page_reads_jsonld_and_falls_back_to_title():
 
 # --- Form gửi cuộc thi ------------------------------------------------------
 def test_submit_form_saves_pending_link(client, session_factory):
-    assert "Gửi một hackathon" in client.get("/submit").text
+    assert "Gửi một sự kiện" in client.get("/submit").text
     resp = client.post("/submit", data={"url": "https://luma.com/hanoi-hack-day?utm_source=fb", "note": "Hạn 1/1", "email": "a@b.vn"})
     assert resp.status_code == 200 and "Đã nhận link" in resp.text
     client.post("/submit", data={"url": "https://luma.com/hanoi-hack-day"})  # gửi lại: không tạo bản trùng
@@ -204,6 +204,6 @@ def test_admin_page_lists_pending_runs_and_search(client, session_factory):
     run_source("luma", {"auto_approve": False}, http=mock_http(lambda r: None), session_factory=session_factory,
                now=NOW, from_file=FIXTURES / "luma_raw.json")
     page = client.get("/admin", auth=AUTH).text
-    assert "Cuộc thi chờ duyệt (2)" in page and "AI Agents Hackathon Hanoi" in page
+    assert "Sự kiện chờ duyệt (2)" in page and "AI Agents Hackathon Hanoi" in page
     assert "<td>luma</td>" in page  # bảng lần chạy crawler
     assert "AI Agents Hackathon Hanoi" in client.get("/admin?q=ai agents", auth=AUTH).text
