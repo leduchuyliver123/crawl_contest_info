@@ -21,11 +21,10 @@ from typing import Any
 import httpx
 
 from core.config import HANOI
-from core.schemas import EventDraft, Format
+from core.schemas import EventDraft
 from core.text import clean_text
 from crawler.adapters.base import SourceAdapter
-from crawler.dates import parse_iso
-from crawler.jsonld import attendance_format, extract_jsonld, extract_og, find_event, first_image, parse_location
+from crawler.jsonld import draft_from_jsonld, extract_jsonld, extract_og, find_event
 from crawler.pipeline.filters import looks_like_hackathon
 
 log = logging.getLogger(__name__)
@@ -100,34 +99,19 @@ class GdgAdapter(SourceAdapter):
 
     def parse_event(self, url: str, event: dict[str, Any], chapter_title: str | None) -> EventDraft | None:
         data = find_event(event.get("jsonld") or [])
-        og = event.get("og") or {}
         if data is None:
             log.warning("gdg: %s không có JSON-LD Event, bỏ qua", url)
             return None
-        title = clean_text(data.get("name")) or strip_site_suffix(og.get("title"))
-        if not title:
-            return None
-        starts_at, all_day = parse_iso(data.get("startDate"))
-        ends_at, _ = parse_iso(data.get("endDate"))
-        venue, location_text, virtual = parse_location(data.get("location"))
-        fmt = attendance_format(data.get("eventAttendanceMode"))
-        if fmt is None:
-            fmt = Format.ONLINE if virtual and not location_text else Format.OFFLINE
-        description = data.get("description")
-        return EventDraft(
+        og = dict(event.get("og") or {})
+        og["title"] = strip_site_suffix(og.get("title"))
+        return draft_from_jsonld(
+            data,
+            url=url,
             source_key=self.key,
             source_event_id=event_slug(url),
-            title=title,
-            url=og.get("url") or url,
+            og=og,
+            # JSON-LD của GDG ghi BTC chung chung là "Google Developer Groups", tên chapter rõ hơn
             organizer=chapter_title,
-            description=description if isinstance(description, str) else None,
-            location_text=location_text,
-            venue=venue,
             # Chỉ đọc chapter ở Hà Nội: trang không ghi địa chỉ thì mặc định là Hà Nội
-            city=None if location_text else HANOI,
-            format=fmt,
-            starts_at=starts_at,
-            ends_at=ends_at,
-            all_day=all_day,
-            image_url=first_image(data.get("image")) or og.get("image"),
+            default_city=HANOI,
         )

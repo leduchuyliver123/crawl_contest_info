@@ -4,18 +4,24 @@ Web gom hackathon tổ chức ở **Hà Nội** và hackathon **online** vào m�
 
 Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thiết kế web tổng hợp hackathon Hà Nội](https://claude.ai/artifact/PNNE7vRjGCbEJePmxvYpKb)
 
-## Trạng thái: Giai đoạn 1 (Nền móng)
+## Trạng thái
 
-- [x] Model CSDL (`hackathons`, `sources`, `crawl_runs`, `submissions`), chạy được trên SQLite và PostgreSQL
-- [x] Adapter **Devpost** (JSON API công khai) và **GDG Community** (đọc trang công khai của các chapter GDG ở Hà Nội và dữ liệu JSON-LD của từng sự kiện)
+**Giai đoạn 1 (Nền móng): xong**
+- [x] Model CSDL, chạy được trên SQLite và PostgreSQL
+- [x] Adapter **Devpost** (JSON API công khai) và **GDG Community** (trang công khai các chapter GDG ở Hà Nội + JSON-LD)
 - [x] Pipeline: chuẩn hoá → lọc hackathon → lọc Hà Nội/online → gộp trùng → lưu → tính trạng thái
 - [x] Crawler tôn trọng `robots.txt` (kể cả `Crawl-delay`) và giãn cách request
-- [x] API JSON + trang danh sách và trang chi tiết (bản thô, FastAPI + Jinja2)
-- [x] Test (66 test), CI và workflow crawl định kỳ trên GitHub Actions
+- [x] API JSON + trang danh sách và trang chi tiết, CI và workflow crawl định kỳ
 
-Cổng 1: dữ liệu thật từ 2 nguồn hiện đúng trên web. Cách kiểm tra xem ở mục [Chạy crawler thật](#chạy-crawler-thật).
-
-Giai đoạn 2 (tiếp theo): adapter Luma và Google News RSS, form gửi cuộc thi, trang admin duyệt, chuyển giao diện sang Next.js, Alembic migration, deploy.
+**Giai đoạn 2 (MVP công khai): đang làm**
+- [x] Adapter **Luma**: nguồn chính của hackathon trực tiếp ở Hà Nội
+- [x] **Tin tức RSS** (mặc định: VnExpress): bài báo nhắc tới hackathon được đưa vào hàng chờ để admin xác minh, không hiện thẳng lên web
+- [x] Form **Gửi cuộc thi** (`/submit`) có chống spam
+- [x] Trang **quản trị** (`/admin`): duyệt/ẩn, nhập link (đọc JSON-LD tự động), tạo tay, sửa cuộc thi, xem lỗi crawler
+- [x] 88 test, chạy qua trên SQLite và PostgreSQL
+- [ ] Deploy (cần tài khoản hosting và CSDL: xem mục [Deploy](#deploy))
+- [ ] Alembic migration: chưa cần vì giai đoạn này chỉ thêm bảng mới (`leads`), chưa đổi cột cũ
+- [ ] Chuyển giao diện sang Next.js: tạm hoãn, giao diện FastAPI + Jinja2 hiện tại đủ cho MVP
 
 ## Cấu trúc thư mục
 
@@ -24,11 +30,12 @@ core/                   dùng chung cho crawler và API
   config.py             đọc biến môi trường / file .env
   db.py                 kết nối CSDL, kiểu thời gian UTC
   models.py             các bảng CSDL
-  schemas.py            EventDraft, Format, Status, ReviewState
+  schemas.py            EventDraft, LeadDraft, Format, Status, ReviewState, QueueState
   text.py               bỏ dấu tiếng Việt, slug, làm sạch HTML
 crawler/
   adapters/             mỗi nguồn một adapter: fetch() lấy dữ liệu thô, parse() -> EventDraft
-    base.py, devpost.py, gdg.py
+    base.py, luma.py, gdg.py, devpost.py
+    news_rss.py         nguồn "tín hiệu": parse_leads() -> bài báo chờ admin xác minh
   pipeline/
     normalize.py        chuẩn hoá URL, tiêu đề, mô tả, tag
     filters.py          chỉ giữ hackathon; chỉ giữ Hà Nội hoặc online
@@ -36,6 +43,7 @@ crawler/
     store.py            thêm / cập nhật / gộp, tính trạng thái
   http.py               HTTP client: robots.txt + giãn cách request
   jsonld.py             đọc JSON-LD (schema.org/Event) và thẻ Open Graph trong trang HTML
+  importer.py           nhập cuộc thi từ một link bất kỳ (dùng ở trang admin)
   dates.py              đọc ngày giờ từ các định dạng của nguồn
   sources.yaml          bật/tắt nguồn, tham số từng nguồn
   run.py                dòng lệnh chạy crawler
@@ -43,6 +51,8 @@ api/
   main.py               create_app()
   routers/hackathons.py API JSON
   routers/pages.py      trang HTML
+  routers/submit.py     form gửi cuộc thi
+  routers/admin.py      trang quản trị
   templates/, static/   giao diện
 tests/                  test + fixtures (dữ liệu mẫu theo định dạng thật của từng nguồn)
 .github/workflows/      ci.yml (chạy test), crawl.yml (crawl mỗi 6 giờ)
@@ -68,8 +78,10 @@ Mặc định dữ liệu lưu vào SQLite tại `data/hackathons.db`, không c�
 Nạp dữ liệu mẫu trong `tests/fixtures/` rồi mở web:
 
 ```bash
+python -m crawler.run --source luma --from-file tests/fixtures/luma_raw.json
 python -m crawler.run --source devpost --from-file tests/fixtures/devpost_raw.json
 python -m crawler.run --source gdg --from-file tests/fixtures/gdg_raw.json
+python -m crawler.run --source news_rss --from-file tests/fixtures/news_rss_raw.json
 uvicorn api.main:create_app --factory --reload
 ```
 
@@ -98,6 +110,20 @@ Mỗi lần chạy ghi một dòng vào bảng `crawl_runs` (số mục tìm th�
 
 Trường `url` luôn là link gốc của cuộc thi. Thời gian trả về theo UTC; `all_day: true` nghĩa là nguồn chỉ cho ngày, không cho giờ.
 
+## Trang quản trị
+
+1. Đặt biến môi trường `ADMIN_PASSWORD` (trong file `.env` hoặc trên hosting). Không đặt thì `/admin` bị tắt.
+2. Mở `/admin`, đăng nhập với tên `admin` và mật khẩu vừa đặt.
+
+Trên trang quản trị có:
+- **Cuộc thi chờ duyệt**: cuộc thi từ nguồn có `auto_approve: false` hoặc nhập tay. Bấm *Duyệt* để hiện lên web, *Ẩn* để giấu.
+- **Link người dùng gửi**: link từ form `/submit`. Bấm *Nhập* để đọc trang đó (JSON-LD/Open Graph) và tạo bản nháp, rồi kiểm tra lại và duyệt.
+- **Tin tức cần xác minh**: bài báo từ các feed RSS. Đọc bài, tìm link đăng ký gốc, dán vào ô rồi bấm *Nhập*.
+- **Thêm cuộc thi**: nhập từ link bất kỳ, hoặc *Tạo tay* khi trang không cho đọc tự động.
+- **Lần chạy crawler gần đây**: dòng nào màu đỏ là nguồn đó đang lỗi.
+
+Khi deploy, chỉ dùng trang quản trị qua **HTTPS**, vì mật khẩu được gửi kèm mỗi request.
+
 ## Test
 
 ```bash
@@ -124,6 +150,15 @@ docker compose run --rm web python -m crawler.run --all      # nạp dữ liệu
 
 Chuỗi kết nối dạng `postgresql://...` từ Supabase hay Neon dán thẳng vào `DATABASE_URL` là dùng được (code tự chọn driver psycopg 3).
 
+## Deploy
+
+Hệ thống gồm hai phần chạy riêng nhưng dùng chung một CSDL PostgreSQL:
+
+1. **CSDL**: tạo một Postgres có quản lý (ví dụ Supabase hoặc Neon) và lấy chuỗi kết nối `postgresql://...`.
+2. **Crawler**: trên GitHub, vào *Settings → Secrets and variables → Actions* và thêm secret `DATABASE_URL` là chuỗi kết nối trên. Workflow *Crawl hackathons* sẽ ghi thẳng vào CSDL mỗi 6 giờ.
+3. **Web**: deploy repo này lên một dịch vụ chạy Docker (ví dụ Render, Railway, Fly.io), dùng `Dockerfile` có sẵn, và đặt biến môi trường `DATABASE_URL` (cùng chuỗi trên) và `ADMIN_PASSWORD`. Container tự đọc cổng từ biến `PORT` nếu dịch vụ có đặt.
+4. Mở `https://<tên-miền>/healthz`: thấy `{"status": "ok"}` là web đã chạy.
+
 ## Thêm một nguồn mới
 
 1. Tạo `crawler/adapters/<ten>.py` với lớp con của `SourceAdapter`: `fetch()` gọi mạng qua `self.http` (đã có robots.txt và giãn cách) rồi trả về dữ liệu thô dạng JSON; `parse()` chuyển dữ liệu thô thành `EventDraft`, không gọi mạng. Nếu trang có JSON-LD kiểu Event (GDG, Luma...), dùng các hàm trong `crawler/jsonld.py`.
@@ -133,8 +168,10 @@ Chuỗi kết nối dạng `postgresql://...` từ Supabase hay Neon dán thẳn
 ## Lưu ý về dữ liệu
 
 - **Devpost** không công bố API chính thức. Adapter dùng endpoint mà chính trang devpost.com gọi, nên có thể hỏng khi Devpost thay đổi. Khi đó test và `crawl_runs` sẽ báo lỗi.
+- **Luma** không có API công khai cho sự kiện của người khác. Adapter dùng các endpoint JSON không cần khoá mà chính luma.com gọi (`api.lu.ma/discover/...`, `api.lu.ma/calendar/get-items`), nên có thể hỏng khi Luma thay đổi. Muốn đọc thêm sự kiện của một cộng đồng, thêm slug calendar của họ (phần sau `luma.com/`) vào `options.calendars`. Tên người tổ chức cá nhân không được lưu.
+- **Tin tức RSS**: danh sách feed nằm ở `options.feeds` của `news_rss` trong `sources.yaml`. Feed lỗi hoặc bị robots.txt cấm sẽ bị bỏ qua, chỉ báo lỗi khi không đọc được feed nào. Google News RSS bị robots.txt cấm nên không dùng. VnExpress cho phép cá nhân và tổ chức phi lợi nhuận dùng RSS miễn phí nếu ghi rõ nguồn. Bài báo chỉ là tín hiệu: cuộc thi chỉ lên web sau khi admin nhập link đăng ký gốc.
 - **GDG**: robots.txt của gdg.community.dev cấm `/api/` và yêu cầu `Crawl-delay: 2`, nên adapter chỉ đọc trang chapter và trang chi tiết sự kiện. Danh sách chapter nằm ở `options.chapters` trong `sources.yaml`; chapter mới ở Hà Nội cần được thêm tay.
 - Devpost có rất nhiều hackathon online toàn cầu. Muốn bỏ bớt thì đặt `include_online: false` cho `devpost` trong `sources.yaml`.
 - Crawler **tuân theo robots.txt**: nếu nguồn không cho phép, lần chạy ghi lỗi `robots.txt không cho phép...` và bỏ qua nguồn đó, không lách.
-- Chỉ lưu tên tổ chức và thông tin sự kiện; **không lưu** tên, email, số điện thoại cá nhân hay danh sách người tham gia (Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15).
+- Chỉ lưu tên tổ chức và thông tin sự kiện; **không lưu** tên, email, số điện thoại cá nhân hay danh sách người tham gia (Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15). Ngoại lệ duy nhất là email người gửi tự điền (không bắt buộc) ở form `/submit`, chỉ hiện trong trang quản trị.
 - Fixtures trong `tests/fixtures/` là dữ liệu **tổng hợp** theo đúng định dạng thật, tên cuộc thi là giả.

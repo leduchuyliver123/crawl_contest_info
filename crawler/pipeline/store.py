@@ -8,10 +8,11 @@ from typing import Callable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from core.models import Hackathon, Source
-from core.schemas import EventDraft, ReviewState, Status
+from core.models import Hackathon, Lead, Source
+from core.schemas import EventDraft, LeadDraft, ReviewState, Status
 from core.text import fold, slugify
 from crawler.pipeline.dedup import find_duplicate, fingerprint
+from crawler.pipeline.filters import looks_like_hackathon
 
 NEW, UPDATED, MERGED = "new", "updated", "merged"
 
@@ -54,7 +55,8 @@ def _unique_slug(session: Session, title: str, starts_at: datetime | None) -> st
     return slug
 
 
-def _search_fields(h: Hackathon) -> None:
+def update_search_fields(h: Hackathon) -> None:
+    """Cập nhật cột phụ dùng cho tìm kiếm không dấu và lọc theo tag."""
     h.search_text = fold(" ".join(filter(None, [h.title, h.organizer, h.location_text, " ".join(h.tags or [])])))
     h.tags_text = "|" + "|".join(fold(t) for t in h.tags or []) + "|"
 
@@ -119,7 +121,7 @@ def upsert(
     row.fingerprint = fingerprint(row.title, row.starts_at) if outcome != MERGED else row.fingerprint
     row.status = compute_status(row.starts_at, row.ends_at, row.registration_deadline, now, draft.status_hint)
     row.last_seen_at = now
-    _search_fields(row)
+    update_search_fields(row)
     session.flush()
     return outcome
 
@@ -135,3 +137,32 @@ def refresh_statuses(session: Session, now: datetime) -> int:
             row.status = status
             changed += 1
     return changed
+
+
+def store_leads(
+    session: Session, source: Source, leads: list[LeadDraft], *, now: datetime, max_age_days: int = 90
+) -> tuple[int, int]:
+    """Lưu tín hiệu mới (bỏ bài quá cũ và bài không nhắc tới hackathon). Trả về (giữ, mới)."""
+    kept = new = 0
+    oldest = now - timedelta(days=max_age_days)
+    for lead in leads:
+        if not looks_like_hackathon(f"{lead.title} {lead.summary or ''}"):
+            continue
+        if lead.published_at and lead.published_at < oldest:
+            continue
+        kept += 1
+        if session.scalar(select(Lead.id).where(Lead.url == lead.url)):
+            continue
+        session.add(
+            Lead(
+                source_id=source.id,
+                title=lead.title[:500],
+                url=lead.url,
+                publisher=lead.publisher,
+                published_at=lead.published_at,
+                created_at=now,
+            )
+        )
+        new += 1
+    session.flush()
+    return kept, new

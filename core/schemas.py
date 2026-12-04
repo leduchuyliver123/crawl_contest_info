@@ -27,6 +27,14 @@ class ReviewState:
     REJECTED = "rejected"
 
 
+class QueueState:
+    """Trạng thái của link gửi tay và tin tức chờ admin xử lý."""
+
+    PENDING = "pending"
+    CONVERTED = "converted"  # đã nhập thành một cuộc thi
+    DISMISSED = "dismissed"  # admin bỏ qua
+
+
 @dataclass
 class EventDraft:
     """Một cuộc thi do adapter đọc được, trước khi chuẩn hoá và lưu.
@@ -53,3 +61,16 @@ class EventDraft:
     prize_text: str | None = None
     image_url: str | None = None
     is_hackathon: bool | None = None  # True nếu nguồn chỉ đăng hackathon (Devpost)
+
+
+@dataclass
+class LeadDraft:
+    """Một tín hiệu (bài báo, bài đăng) nhắc tới hackathon. Không hiện lên web;
+    admin xác minh rồi nhập link đăng ký gốc."""
+
+    source_key: str
+    title: str
+    url: str
+    publisher: str | None = None
+    published_at: datetime | None = None
+    summary: str | None = None  # chỉ dùng để lọc, không lưu

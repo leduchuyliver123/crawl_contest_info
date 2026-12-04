@@ -29,6 +29,8 @@ USER_AGENT = os.getenv("CRAWLER_USER_AGENT") or (
     "crawl-contest-info/0.1 (+https://github.com/leduchuyliver123/crawl_contest_info)"
 )
 SOURCES_FILE = ROOT_DIR / "crawler" / "sources.yaml"
+# Mật khẩu trang /admin (tên đăng nhập: admin). Để trống thì trang quản trị bị tắt.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD") or None
 
 # Giờ hiển thị trên web. Trong CSDL mọi mốc thời gian được lưu theo UTC.
 LOCAL_TZ = "Asia/Ho_Chi_Minh"

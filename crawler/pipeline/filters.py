@@ -10,7 +10,8 @@ from core.schemas import EventDraft, Format
 from core.text import fold
 
 _HACKATHON = re.compile(
-    r"hackathon|hack-a-thon|datathon|ideathon|designathon|game ?jam|hackfest|codefest"
+    r"hackathon|hack-a-thon|datathon|ideathon|designathon|buildathon|makeathon|promptathon"
+    r"|game ?jam|hackfest|codefest"
     r"|hack ?day|hacks?\b|\bhack\d"
 )
 _HANOI = re.compile(r"\b(ha noi|hanoi)\b")

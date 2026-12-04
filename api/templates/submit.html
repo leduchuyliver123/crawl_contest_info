@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Gửi cuộc thi · Hackathon Hà Nội{% endblock %}
+
+{% block content %}
+<p><a href="/">← Tất cả cuộc thi</a></p>
+<h1>Gửi một hackathon</h1>
+
+{% if done %}
+  <div class="notice">
+    {% if already %}
+      Cuộc thi này đã có trên trang rồi. Cảm ơn bạn!
+    {% else %}
+      Đã nhận link, cảm ơn bạn! Cuộc thi sẽ hiện lên sau khi được kiểm tra.
+    {% endif %}
+  </div>
+  <p><a href="/submit">Gửi thêm cuộc thi khác</a></p>
+{% else %}
+  <p>Biết một hackathon ở Hà Nội hoặc online mà trang chưa có? Gửi link trang đăng ký của cuộc thi
+     (trang của ban tổ chức, Luma, Devpost...). Cuộc thi sẽ hiện lên sau khi được kiểm tra.</p>
+
+  {% if errors %}
+    <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <form class="form" method="post" action="/submit">
+    <label><span>Link trang đăng ký <span class="req">*</span></span>
+      <input type="url" name="url" required maxlength="1000" value="{{ form.url or '' }}" placeholder="https://...">
+    </label>
+    <label>Ghi chú (không bắt buộc)
+      <textarea name="note" rows="3" maxlength="1000" placeholder="Ví dụ: hạn đăng ký, đối tượng tham gia...">{{ form.note or '' }}</textarea>
+    </label>
+    <label>Email của bạn (không bắt buộc)
+      <input type="email" name="email" maxlength="300" value="{{ form.email or '' }}">
+      <small>Chỉ dùng để hỏi lại khi link chưa rõ. Muốn xoá email đã gửi, hãy liên hệ người quản trị trang.</small>
+    </label>
+    <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button type="submit">Gửi</button>
+  </form>
+{% endif %}
+{% endblock %}

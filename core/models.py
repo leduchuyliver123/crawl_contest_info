@@ -9,7 +9,7 @@ from sqlalchemy import JSON, Boolean, ForeignKey, Index, Integer, String, Text, 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base, UTCDateTime
-from core.schemas import ReviewState, Status
+from core.schemas import QueueState, ReviewState, Status
 
 
 def utcnow() -> datetime:
@@ -92,7 +92,7 @@ class CrawlRun(Base):
 
 
 class Submission(Base):
-    """Link do người dùng hoặc BTC gửi qua form (form sẽ làm ở giai đoạn 2)."""
+    """Link do người dùng hoặc BTC gửi qua form /submit, chờ admin nhập."""
 
     __tablename__ = "submissions"
 
@@ -101,4 +101,24 @@ class Submission(Base):
     note: Mapped[str | None] = mapped_column(Text)
     contact_email: Mapped[str | None] = mapped_column(String(300))  # tùy chọn
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    state: Mapped[str] = mapped_column(String(10), default=ReviewState.PENDING)
+    state: Mapped[str] = mapped_column(String(10), default=QueueState.PENDING)
+
+
+class Lead(Base):
+    """Tín hiệu từ tin tức (Google News...): một bài viết nhắc tới hackathon.
+
+    Không hiện lên web. Admin đọc bài, tìm link đăng ký gốc rồi nhập thành cuộc thi.
+    """
+
+    __tablename__ = "leads"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id"), index=True)
+    title: Mapped[str] = mapped_column(String(500))
+    url: Mapped[str] = mapped_column(String(1000), unique=True)
+    publisher: Mapped[str | None] = mapped_column(String(200))
+    published_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    state: Mapped[str] = mapped_column(String(10), default=QueueState.PENDING, index=True)
+
+    source: Mapped[Source] = relationship(lazy="joined")
