@@ -146,7 +146,7 @@ def store_leads(
     kept = new = 0
     oldest = now - timedelta(days=max_age_days)
     for lead in leads:
-        if not looks_like_hackathon(lead.title):
+        if not looks_like_hackathon(f"{lead.title} {lead.summary or ''}"):
             continue
         if lead.published_at and lead.published_at < oldest:
             continue

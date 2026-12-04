@@ -1,0 +1,16 @@
+{
+  "_note": "Dữ liệu mẫu TỔNG HỢP theo đúng định dạng RSS 2.0 của báo điện tử (tiêu đề, link là giả).",
+  "feeds": [
+    {
+      "name": "VnExpress",
+      "url": "https://vnexpress.net/rss/tin-moi-nhat.rss",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel><title>Tin mới nhất - VnExpress RSS</title><item><title>Phát động Hackathon Xanh 2026 dành cho sinh viên Hà Nội</title><link>https://vnexpress.net/phat-dong-hackathon-xanh-2026-1.html</link><pubDate>Mon, 23 Nov 2026 10:00:00 +0700</pubDate><description><![CDATA[<a href=\"https://vnexpress.net/phat-dong-hackathon-xanh-2026-1.html\"><img src=\"https://i.vnecdn.net/x.jpg\"></a></br>Cuộc thi kéo dài 48 giờ tại Hà Nội.]]></description></item><item><title>Thời tiết Hà Nội cuối tuần</title><link>https://vnexpress.net/thoi-tiet-ha-noi-2.html</link><pubDate>Tue, 24 Nov 2026 10:00:00 +0700</pubDate><description><![CDATA[<a href=\"https://vnexpress.net/thoi-tiet-ha-noi-2.html\"><img src=\"https://i.vnecdn.net/x.jpg\"></a></br>Trời rét đậm.]]></description></item><item><title>Khép lại cuộc thi hackathon năm 2025</title><link>https://vnexpress.net/khep-lai-hackathon-2025-3.html</link><pubDate>Fri, 10 Jan 2025 10:00:00 +0700</pubDate><description><![CDATA[<a href=\"https://vnexpress.net/khep-lai-hackathon-2025-3.html\"><img src=\"https://i.vnecdn.net/x.jpg\"></a></br>Tổng kết.]]></description></item><item><title>Sinh viên Bách khoa thắng giải quốc tế</title><link>https://vnexpress.net/sinh-vien-bach-khoa-thang-giai-4.html</link><pubDate>Sun, 29 Nov 2026 15:30:00 +0700</pubDate><description><![CDATA[<a href=\"https://vnexpress.net/sinh-vien-bach-khoa-thang-giai-4.html\"><img src=\"https://i.vnecdn.net/x.jpg\"></a></br>Nhóm sinh viên giành giải nhất một datathon về dữ liệu y tế.]]></description></item></channel></rss>"
+    },
+    {
+      "name": "VnExpress",
+      "url": "https://vnexpress.net/rss/giao-duc.rss",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel><title>Giáo dục - VnExpress RSS</title><item><title>Phát động Hackathon Xanh 2026 dành cho sinh viên Hà Nội</title><link>https://vnexpress.net/phat-dong-hackathon-xanh-2026-1.html</link><pubDate>Mon, 23 Nov 2026 10:00:00 +0700</pubDate><description><![CDATA[<a href=\"https://vnexpress.net/phat-dong-hackathon-xanh-2026-1.html\"><img src=\"https://i.vnecdn.net/x.jpg\"></a></br>Cuộc thi kéo dài 48 giờ tại Hà Nội.]]></description></item><item><title>Học bổng mới cho sinh viên - Báo Khác</title><link>https://news.example.vn/hoc-bong-5.html</link><pubDate>Mon, 30 Nov 2026 08:00:00 GMT</pubDate><source url=\"https://example.vn\">Báo Khác</source></item></channel></rss>"
+    }
+  ],
+  "errors": []
+}

@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from core.config import HANOI
 from core.models import Hackathon, Lead
 from core.schemas import Format, QueueState
-from crawler.adapters.google_news import GoogleNewsAdapter, strip_publisher
+from crawler.adapters.news_rss import NewsRssAdapter, strip_publisher
 from crawler.adapters.luma import LumaAdapter, is_vietnam
 from crawler.run import run_source
 from tests.conftest import FIXTURES, NOW, load_fixture, mock_http
@@ -99,48 +99,59 @@ def test_luma_fetch(tmp_path):
     assert "luma.com/coffee" not in seen
 
 
-# --- Google News ----------------------------------------------------------
+# --- Tin tức RSS -----------------------------------------------------------
 def test_strip_publisher():
     assert strip_publisher("Hackathon X - Báo A", "Báo A") == "Hackathon X"
     assert strip_publisher("Hackathon X - Báo A", None) == "Hackathon X - Báo A"
 
 
-def test_google_news_parse_fixture():
-    leads = GoogleNewsAdapter(None).parse_leads(load_fixture("google_news_raw.json"))
-    assert len(leads) == 4  # bài trùng giữa hai feed chỉ tính một lần
+def test_news_rss_parse_fixture():
+    leads = NewsRssAdapter(None).parse_leads(load_fixture("news_rss_raw.json"))
+    assert len(leads) == 5  # bài trùng giữa hai feed chỉ tính một lần
     first = leads[0]
     assert first.title == "Phát động Hackathon Xanh 2026 dành cho sinh viên Hà Nội"
-    assert first.publisher == "Báo Ví Dụ"
+    assert first.publisher == "VnExpress"
     assert first.published_at == datetime(2026, 11, 23, 3, tzinfo=UTC)
+    assert first.summary == "Cuộc thi kéo dài 48 giờ tại Hà Nội."  # đã bỏ thẻ HTML
+    other = next(lead for lead in leads if "Học bổng" in lead.title)
+    assert (other.title, other.publisher) == ("Học bổng mới cho sinh viên", "Báo Khác")
 
 
-def test_google_news_leads_are_queued_not_published(session_factory):
+def test_news_leads_are_queued_not_published(session_factory):
     settings = {"max_age_days": 90}
     report = run_source(
-        "google_news", settings, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
-        from_file=FIXTURES / "google_news_raw.json",
+        "news_rss", settings, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
+        from_file=FIXTURES / "news_rss_raw.json",
     )
-    # Giữ 2: bài phát động và bài datathon; bỏ bài thời tiết và bài quá cũ
-    assert (report.found, report.kept, report.new, report.error) == (4, 2, 2, None)
+    # Giữ 2: bài phát động và bài có "datathon" trong tóm tắt; bỏ bài thời tiết, học bổng, bài quá cũ
+    assert (report.found, report.kept, report.new, report.error) == (5, 2, 2, None)
     again = run_source(
-        "google_news", settings, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
-        from_file=FIXTURES / "google_news_raw.json",
+        "news_rss", settings, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
+        from_file=FIXTURES / "news_rss_raw.json",
     )
     assert again.new == 0
     with session_factory() as s:
         assert s.scalar(select(func.count(Hackathon.id))) == 0  # không có gì lên web
         leads = s.scalars(select(Lead).order_by(Lead.published_at)).all()
         assert [lead.state for lead in leads] == [QueueState.PENDING] * 2
-        assert leads[1].title == "Sinh viên Bách khoa thắng giải datathon quốc tế"
+        assert leads[1].title == "Sinh viên Bách khoa thắng giải quốc tế"
 
 
-def test_google_news_fetch_uses_vietnamese_feed():
-    params = []
-
+def test_news_rss_fetch_skips_broken_feeds():
     def handler(request: httpx.Request) -> httpx.Response:
-        params.append(dict(request.url.params))
-        return httpx.Response(200, text="<rss><channel></channel></rss>")
+        if request.url.path == "/ok.rss":
+            return httpx.Response(200, text="<rss><channel></channel></rss>")
+        return httpx.Response(404)
 
-    raw = GoogleNewsAdapter(mock_http(handler), {"queries": ["hackathon Hà Nội"]}).fetch()
-    assert params == [{"q": "hackathon Hà Nội", "hl": "vi", "gl": "VN", "ceid": "VN:vi"}]
-    assert raw["feeds"][0]["query"] == "hackathon Hà Nội"
+    feeds = ["https://a.example/ok.rss", {"name": "B", "url": "https://a.example/mat.rss"}, "https://b.example/cam/x.rss"]
+    http = mock_http(handler, robots="User-agent: *\nDisallow: /cam/\n")
+    raw = NewsRssAdapter(http, {"feeds": feeds}).fetch()
+    assert [f["url"] for f in raw["feeds"]] == ["https://a.example/ok.rss"]
+    assert [e["error"] for e in raw["errors"]] == ["HTTPStatusError", "robots.txt không cho phép"]
+
+
+def test_news_rss_fails_only_when_no_feed_works(session_factory):
+    http = mock_http(lambda r: None, robots="User-agent: *\nDisallow: /\n")
+    report = run_source("news_rss", {"options": {"feeds": ["https://news.google.com/rss/search?q=hackathon"]}},
+                        http=http, session_factory=session_factory, now=NOW)
+    assert report.error and "robots.txt không cho phép" in report.error

@@ -155,8 +155,8 @@ def test_import_errors_are_shown_not_crashing(client, session_factory):
 
 
 def test_import_lead_and_dismiss(client, session_factory):
-    run_source("google_news", {}, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
-               from_file=FIXTURES / "google_news_raw.json")
+    run_source("news_rss", {}, http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
+               from_file=FIXTURES / "news_rss_raw.json")
     with session_factory() as s:
         first, second = s.scalars(select(Lead.id).order_by(Lead.id)).all()
     assert "Tin tức cần xác minh (2)" in client.get("/admin", auth=AUTH).text

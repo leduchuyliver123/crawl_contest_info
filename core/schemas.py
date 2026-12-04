@@ -73,3 +73,4 @@ class LeadDraft:
     url: str
     publisher: str | None = None
     published_at: datetime | None = None
+    summary: str | None = None  # chỉ dùng để lọc, không lưu

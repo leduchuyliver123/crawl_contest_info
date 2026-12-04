@@ -46,10 +46,14 @@ gdg:
       - gdg-on-campus-vinuniversity-hanoi-vietnam
     prefilter_by_slug: true  # chỉ mở trang chi tiết của sự kiện có tên giống hackathon
 
-google_news:
+news_rss:
   enabled: true
-  # Bài báo chỉ là tín hiệu: được lưu vào hàng chờ ở /admin, không hiện thẳng lên web
+  # Bài báo chỉ là tín hiệu: được lưu vào hàng chờ ở /admin, không hiện thẳng lên web.
+  # Chỉ giữ bài có tiêu đề hoặc tóm tắt nhắc tới hackathon.
   min_interval: 2.0
   max_age_days: 90         # bỏ qua bài cũ hơn số ngày này
   options:
-    queries: ["hackathon Hà Nội", "cuộc thi hackathon sinh viên"]
+    feeds:
+      - {name: VnExpress, url: "https://vnexpress.net/rss/tin-moi-nhat.rss"}
+      - {name: VnExpress, url: "https://vnexpress.net/rss/giao-duc.rss"}
+    # Google News RSS bị robots.txt cấm nên không dùng.

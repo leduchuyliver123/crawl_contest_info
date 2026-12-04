@@ -15,10 +15,10 @@ Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thi�
 
 **Giai đoạn 2 (MVP công khai): đang làm**
 - [x] Adapter **Luma**: nguồn chính của hackathon trực tiếp ở Hà Nội
-- [x] **Google News RSS**: bài báo nhắc tới hackathon được đưa vào hàng chờ để admin xác minh, không hiện thẳng lên web
+- [x] **Tin tức RSS** (mặc định: VnExpress): bài báo nhắc tới hackathon được đưa vào hàng chờ để admin xác minh, không hiện thẳng lên web
 - [x] Form **Gửi cuộc thi** (`/submit`) có chống spam
 - [x] Trang **quản trị** (`/admin`): duyệt/ẩn, nhập link (đọc JSON-LD tự động), tạo tay, sửa cuộc thi, xem lỗi crawler
-- [x] 87 test, chạy qua trên SQLite và PostgreSQL
+- [x] 88 test, chạy qua trên SQLite và PostgreSQL
 - [ ] Deploy (cần tài khoản hosting và CSDL: xem mục [Deploy](#deploy))
 - [ ] Alembic migration: chưa cần vì giai đoạn này chỉ thêm bảng mới (`leads`), chưa đổi cột cũ
 - [ ] Chuyển giao diện sang Next.js: tạm hoãn, giao diện FastAPI + Jinja2 hiện tại đủ cho MVP
@@ -35,7 +35,7 @@ core/                   dùng chung cho crawler và API
 crawler/
   adapters/             mỗi nguồn một adapter: fetch() lấy dữ liệu thô, parse() -> EventDraft
     base.py, luma.py, gdg.py, devpost.py
-    google_news.py      nguồn "tín hiệu": parse_leads() -> bài báo chờ admin xác minh
+    news_rss.py         nguồn "tín hiệu": parse_leads() -> bài báo chờ admin xác minh
   pipeline/
     normalize.py        chuẩn hoá URL, tiêu đề, mô tả, tag
     filters.py          chỉ giữ hackathon; chỉ giữ Hà Nội hoặc online
@@ -81,7 +81,7 @@ Nạp dữ liệu mẫu trong `tests/fixtures/` rồi mở web:
 python -m crawler.run --source luma --from-file tests/fixtures/luma_raw.json
 python -m crawler.run --source devpost --from-file tests/fixtures/devpost_raw.json
 python -m crawler.run --source gdg --from-file tests/fixtures/gdg_raw.json
-python -m crawler.run --source google_news --from-file tests/fixtures/google_news_raw.json
+python -m crawler.run --source news_rss --from-file tests/fixtures/news_rss_raw.json
 uvicorn api.main:create_app --factory --reload
 ```
 
@@ -118,7 +118,7 @@ Trường `url` luôn là link gốc của cuộc thi. Thời gian trả về th
 Trên trang quản trị có:
 - **Cuộc thi chờ duyệt**: cuộc thi từ nguồn có `auto_approve: false` hoặc nhập tay. Bấm *Duyệt* để hiện lên web, *Ẩn* để giấu.
 - **Link người dùng gửi**: link từ form `/submit`. Bấm *Nhập* để đọc trang đó (JSON-LD/Open Graph) và tạo bản nháp, rồi kiểm tra lại và duyệt.
-- **Tin tức cần xác minh**: bài báo từ Google News. Đọc bài, tìm link đăng ký gốc, dán vào ô rồi bấm *Nhập*.
+- **Tin tức cần xác minh**: bài báo từ các feed RSS. Đọc bài, tìm link đăng ký gốc, dán vào ô rồi bấm *Nhập*.
 - **Thêm cuộc thi**: nhập từ link bất kỳ, hoặc *Tạo tay* khi trang không cho đọc tự động.
 - **Lần chạy crawler gần đây**: dòng nào màu đỏ là nguồn đó đang lỗi.
 
@@ -169,7 +169,7 @@ Hệ thống gồm hai phần chạy riêng nhưng dùng chung một CSDL Postgr
 
 - **Devpost** không công bố API chính thức. Adapter dùng endpoint mà chính trang devpost.com gọi, nên có thể hỏng khi Devpost thay đổi. Khi đó test và `crawl_runs` sẽ báo lỗi.
 - **Luma** không có API công khai cho sự kiện của người khác. Adapter dùng các endpoint JSON không cần khoá mà chính luma.com gọi (`api.lu.ma/discover/...`, `api.lu.ma/calendar/get-items`), nên có thể hỏng khi Luma thay đổi. Muốn đọc thêm sự kiện của một cộng đồng, thêm slug calendar của họ (phần sau `luma.com/`) vào `options.calendars`. Tên người tổ chức cá nhân không được lưu.
-- **Google News**: link trong RSS là link chuyển hướng của Google, mở ra mới tới bài báo gốc. Bài báo chỉ là tín hiệu, cuộc thi chỉ lên web sau khi admin nhập link đăng ký gốc.
+- **Tin tức RSS**: danh sách feed nằm ở `options.feeds` của `news_rss` trong `sources.yaml`. Feed lỗi hoặc bị robots.txt cấm sẽ bị bỏ qua, chỉ báo lỗi khi không đọc được feed nào. Google News RSS bị robots.txt cấm nên không dùng. VnExpress cho phép cá nhân và tổ chức phi lợi nhuận dùng RSS miễn phí nếu ghi rõ nguồn. Bài báo chỉ là tín hiệu: cuộc thi chỉ lên web sau khi admin nhập link đăng ký gốc.
 - **GDG**: robots.txt của gdg.community.dev cấm `/api/` và yêu cầu `Crawl-delay: 2`, nên adapter chỉ đọc trang chapter và trang chi tiết sự kiện. Danh sách chapter nằm ở `options.chapters` trong `sources.yaml`; chapter mới ở Hà Nội cần được thêm tay.
 - Devpost có rất nhiều hackathon online toàn cầu. Muốn bỏ bớt thì đặt `include_online: false` cho `devpost` trong `sources.yaml`.
 - Crawler **tuân theo robots.txt**: nếu nguồn không cho phép, lần chạy ghi lỗi `robots.txt không cho phép...` và bỏ qua nguồn đó, không lách.
