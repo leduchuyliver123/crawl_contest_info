@@ -21,8 +21,9 @@ a { color: var(--accent); }
 .tagline { color: var(--muted); font-size: 14px; }
 .site-footer { color: var(--muted); font-size: 13px; padding: 32px 0; }
 
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 20px 0 8px; }
-.tabs { display: flex; gap: 4px; margin-right: auto; }
+.toolbar { display: grid; gap: 10px; margin: 20px 0 8px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.search { display: flex; gap: 8px; }
 .tabs a { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--card); }
 .tabs a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 .toolbar input[type=search] { flex: 1 1 220px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
@@ -45,6 +46,10 @@ a { color: var(--accent); }
 .badge-hybrid { background: #e0f2fe; color: #075985; }
 .badge-online { background: #d1fae5; color: var(--online); }
 .badge-status-open { background: #dbeafe; color: #1e40af; }
+.badge-kind { font-weight: 600; background: #ede9fe; color: #5b21b6; }
+.badge-kind-hackathon { background: #fee2e2; color: #991b1b; }
+.badge-kind-workshop { background: #e0e7ff; color: #3730a3; }
+.badge-kind-meetup { background: #fce7f3; color: #9d174d; }
 .badge-status-ended { background: #f3f4f6; color: var(--muted); }
 
 .tags { margin: 6px 0 0; display: flex; gap: 4px; flex-wrap: wrap; }

@@ -20,8 +20,8 @@ Mỗi phần tử trả về có dạng:
                   "location": {"city": "...", "country_code": "VN"}},
      "hosts": [...], "guest_count": 42}
 
-Chỉ giữ sự kiện liên quan đến Việt Nam. Với sự kiện có tên giống hackathon, adapter mở
-thêm trang luma.com/<slug> để lấy mô tả trong JSON-LD. Tên người tổ chức cá nhân (hosts)
+Chỉ giữ sự kiện liên quan đến Việt Nam. Với sự kiện có tên giống hackathon hoặc sự kiện
+công nghệ, adapter mở thêm trang luma.com/<slug> để lấy mô tả trong JSON-LD. Tên người tổ chức cá nhân (hosts)
 không được lưu.
 """
 
@@ -35,7 +35,7 @@ from core.text import clean_text, fold
 from crawler.adapters.base import SourceAdapter
 from crawler.dates import parse_iso
 from crawler.jsonld import extract_jsonld, extract_og, find_event
-from crawler.pipeline.filters import looks_like_hackathon
+from crawler.pipeline.filters import looks_like_hackathon, looks_like_tech
 
 API = "https://api.lu.ma"
 SITE = "https://luma.com"
@@ -117,7 +117,8 @@ class LumaAdapter(SourceAdapter):
             for entry in entries:
                 event = entry["event"]
                 slug = event.get("url")
-                if budget <= 0 or not slug or not looks_like_hackathon(event.get("name")):
+                name = event.get("name")
+                if budget <= 0 or not slug or not (looks_like_hackathon(name) or looks_like_tech(name)):
                     continue
                 page = self.http.get(f"{SITE}/{slug}").text
                 details[slug] = {"og": extract_og(page), "jsonld": extract_jsonld(page)}

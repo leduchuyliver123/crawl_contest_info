@@ -2,20 +2,29 @@
 
 {% block content %}
 <form class="toolbar" method="get" action="/">
+  <nav class="tabs" aria-label="Lọc theo loại sự kiện">
+    <a href="{{ link(kind=None) }}" class="{{ 'active' if not kind }}">Tất cả</a>
+    {% for k in kinds %}
+    <a href="{{ link(kind=k) }}" class="{{ 'active' if kind == k }}">{{ KIND_LABEL[k] }}</a>
+    {% endfor %}
+  </nav>
   <nav class="tabs" aria-label="Lọc theo khu vực">
-    <a href="/{% if q %}?q={{ q | urlencode }}{% endif %}" class="{{ 'active' if not scope }}">Tất cả</a>
-    <a href="/?scope=hanoi{% if q %}&q={{ q | urlencode }}{% endif %}" class="{{ 'active' if scope == 'hanoi' }}">Hà Nội</a>
-    <a href="/?scope=online{% if q %}&q={{ q | urlencode }}{% endif %}" class="{{ 'active' if scope == 'online' }}">Online</a>
+    <a href="{{ link(scope=None) }}" class="{{ 'active' if not scope }}">Mọi nơi</a>
+    <a href="{{ link(scope='hanoi') }}" class="{{ 'active' if scope == 'hanoi' }}">Hà Nội</a>
+    <a href="{{ link(scope='online') }}" class="{{ 'active' if scope == 'online' }}">Online</a>
   </nav>
   {% if scope %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
-  <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên, ban tổ chức, chủ đề…" aria-label="Tìm kiếm">
-  <button type="submit">Tìm</button>
+  {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+  <div class="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên, ban tổ chức, chủ đề…" aria-label="Tìm kiếm">
+    <button type="submit">Tìm</button>
+  </div>
 </form>
 
-<p class="count">{{ total }} cuộc thi{% if q %} khớp với “{{ q }}”{% endif %}</p>
+<p class="count">{{ total }} sự kiện{% if q %} khớp với “{{ q }}”{% endif %}</p>
 
 {% if not items %}
-  <p class="empty">Chưa có cuộc thi nào. Hãy chạy crawler: <code>python -m crawler.run --all</code></p>
+  <p class="empty">Chưa có sự kiện nào. Hãy chạy crawler: <code>python -m crawler.run --all</code></p>
 {% endif %}
 
 <ul class="cards">
@@ -23,6 +32,7 @@
   <li class="card">
     <div class="card-body">
       <div class="badges">
+        <span class="badge badge-kind badge-kind-{{ h.kind }}">{{ KIND_LABEL.get(h.kind, 'Sự kiện') }}</span>
         <span class="badge badge-{{ h.format or 'offline' }}">{{ where_label(h) }}</span>
         <span class="badge badge-status-{{ h.status }}">{{ STATUS_LABEL.get(h.status, h.status) }}</span>
       </div>
@@ -38,7 +48,7 @@
       </p>
       {% if h.tags %}<p class="tags">{% for t in h.tags %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
     </div>
-    <a class="go" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang cuộc thi ↗</a>
+    <a class="go" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang đăng ký ↗</a>
   </li>
   {% endfor %}
 </ul>

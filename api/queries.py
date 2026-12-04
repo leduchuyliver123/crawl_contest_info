@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from core.config import HANOI
 from core.models import Hackathon
-from core.schemas import Format, ReviewState, Status
+from core.schemas import Format, Kind, ReviewState, Status
 from core.text import fold
 
 SCOPES = ("hanoi", "online")
@@ -17,6 +17,7 @@ def list_hackathons(
     session: Session,
     *,
     scope: str | None = None,
+    kind: str | None = None,
     format: str | None = None,
     status: str | None = None,
     q: str | None = None,
@@ -27,6 +28,7 @@ def list_hackathons(
     """Danh sách cuộc thi đã duyệt.
 
     scope : "hanoi" (tổ chức ở Hà Nội) hoặc "online" (online + hybrid)
+    kind  : "hackathon", "workshop", "meetup", "conference", "other"; bỏ trống = mọi loại
     status: mặc định ẩn cuộc thi đã kết thúc; "all" để lấy tất cả
     q     : tìm không dấu trong tên, BTC, địa điểm, tag
     """
@@ -39,6 +41,8 @@ def list_hackathons(
         stmt = stmt.where(Hackathon.city == HANOI)
     elif scope == "online":
         stmt = stmt.where(Hackathon.format.in_([Format.ONLINE, Format.HYBRID]))
+    if kind in Kind.ALL:
+        stmt = stmt.where(Hackathon.kind == kind)
     if format in Format.ALL:
         stmt = stmt.where(Hackathon.format == format)
     for word in fold(q).split():

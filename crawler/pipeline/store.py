@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Callable
 
@@ -12,7 +13,7 @@ from core.models import Hackathon, Lead, Source
 from core.schemas import EventDraft, LeadDraft, ReviewState, Status
 from core.text import fold, slugify
 from crawler.pipeline.dedup import find_duplicate, fingerprint
-from crawler.pipeline.filters import looks_like_hackathon
+from crawler.pipeline.filters import classify_kind, looks_like_hackathon
 
 NEW, UPDATED, MERGED = "new", "updated", "merged"
 
@@ -62,7 +63,7 @@ def update_search_fields(h: Hackathon) -> None:
 
 
 _FIELDS = (
-    "title", "organizer", "location_text", "format", "city", "venue", "starts_at", "ends_at",
+    "title", "kind", "organizer", "location_text", "format", "city", "venue", "starts_at", "ends_at",
     "all_day", "registration_deadline", "tags", "prize_text", "image_url",
 )
 
@@ -76,7 +77,9 @@ def upsert(
     auto_approve: bool,
     link_priority: Callable[[str], int],
 ) -> str:
-    """Lưu một cuộc thi đã chuẩn hoá. Trả về NEW, UPDATED hoặc MERGED."""
+    """Lưu một sự kiện đã chuẩn hoá. Trả về NEW, UPDATED hoặc MERGED."""
+    if draft.kind is None:
+        draft = replace(draft, kind=classify_kind(draft))
     fp = fingerprint(draft.title, draft.starts_at)
     row = session.scalar(
         select(Hackathon).where(

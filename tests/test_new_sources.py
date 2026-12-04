@@ -26,7 +26,7 @@ def test_luma_is_vietnam():
 
 def test_luma_parse_fixture():
     drafts = {d.source_event_id: d for d in LumaAdapter(None).parse(load_fixture("luma_raw.json"))}
-    assert len(drafts) == 4  # lọc hackathon / Hà Nội là việc của pipeline
+    assert len(drafts) == 7  # lọc hackathon / Hà Nội là việc của pipeline
 
     hanoi = drafts["evt-hn1"]
     assert hanoi.url == "https://luma.com/ai-agents-hanoi"
@@ -50,7 +50,7 @@ def test_luma_pipeline_keeps_hanoi_and_online_hackathons(session_factory):
         http=mock_http(lambda r: None), session_factory=session_factory, now=NOW,
         from_file=FIXTURES / "luma_raw.json",
     )
-    assert (report.found, report.kept, report.new) == (4, 2, 2)
+    assert (report.found, report.kept, report.new) == (7, 2, 2)
     reasons = dict(report.dropped)
     assert "ngoài Hà Nội" in reasons["Saigon Web3 Hackathon"]
     assert reasons["Hanoi AI Meetup #12"] == "không phải hackathon"

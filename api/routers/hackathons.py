@@ -17,6 +17,7 @@ router = APIRouter(prefix="/api", tags=["hackathons"])
 @router.get("/hackathons", response_model=HackathonPage)
 def api_list(
     scope: Literal["hanoi", "online"] | None = None,
+    kind: Literal["hackathon", "workshop", "meetup", "conference", "other"] | None = None,
     format: Literal["offline", "online", "hybrid"] | None = None,
     status: Literal["upcoming", "open", "ongoing", "ended", "all"] | None = None,
     q: str | None = Query(None, max_length=100),
@@ -26,7 +27,7 @@ def api_list(
     session: Session = Depends(get_session),
 ) -> HackathonPage:
     items, total = list_hackathons(
-        session, scope=scope, format=format, status=status, q=q, tag=tag, page=page, page_size=page_size
+        session, scope=scope, kind=kind, format=format, status=status, q=q, tag=tag, page=page, page_size=page_size
     )
     return HackathonPage(
         items=[HackathonOut.model_validate(h) for h in items], total=total, page=page, page_size=page_size
@@ -37,5 +38,5 @@ def api_list(
 def api_detail(slug: str, session: Session = Depends(get_session)) -> HackathonOut:
     hackathon = get_by_slug(session, slug)
     if hackathon is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy cuộc thi")
+        raise HTTPException(status_code=404, detail="Không tìm thấy sự kiện")
     return HackathonOut.model_validate(hackathon)

@@ -5,7 +5,8 @@ trang chapter và trang chi tiết sự kiện. Vì vậy adapter:
 
 1. Mở trang của từng chapter trong danh sách (sources.yaml -> options.chapters),
    lấy các link /events/details/<slug>/.
-2. Chỉ mở trang chi tiết của sự kiện có tên (trong slug) giống hackathon, để giảm số request.
+2. Mở trang chi tiết của vài sự kiện đầu tiên mỗi chapter (sự kiện sắp tới được liệt kê trước).
+   Đặt only_hackathons: true để chỉ mở sự kiện có tên giống hackathon.
 3. Đọc JSON-LD schema.org/Event trong trang chi tiết: tên, giờ bắt đầu/kết thúc, hình thức,
    địa điểm, mô tả, ảnh.
 
@@ -65,7 +66,9 @@ class GdgAdapter(SourceAdapter):
     link_priority = 30
 
     def fetch(self) -> dict[str, Any]:
-        prefilter = bool(self.options.get("prefilter_by_slug", True))
+        # only_hackathons: chỉ mở trang chi tiết của sự kiện có tên giống hackathon (ít request hơn)
+        only_hackathons = bool(self.options.get("only_hackathons", self.options.get("prefilter_by_slug", False)))
+        per_chapter = int(self.options.get("max_events_per_chapter", 6))
         chapters: dict[str, dict[str, Any]] = {}
         events: dict[str, dict[str, Any]] = {}
         for slug in self.options.get("chapters", DEFAULT_CHAPTERS):
@@ -79,12 +82,19 @@ class GdgAdapter(SourceAdapter):
                 raise
             links = event_links(page)
             chapters[slug] = {"title": strip_site_suffix(extract_og(page).get("title")) or slug, "links": links}
+            # Trang chapter liệt kê sự kiện sắp tới trước, nên chỉ đọc vài link đầu của mỗi chapter
+            opened = 0
             for url in links:
-                if url in events:
+                if url in events or opened >= per_chapter:
                     continue
-                if prefilter and not looks_like_hackathon(event_slug(url).replace("-", " ")):
+                if only_hackathons and not looks_like_hackathon(event_slug(url).replace("-", " ")):
                     continue
-                detail = self.http.get(url).text
+                opened += 1
+                try:
+                    detail = self.http.get(url).text
+                except httpx.HTTPStatusError as exc:  # một trang lỗi không làm hỏng cả nguồn
+                    log.warning("gdg: bỏ qua %s (HTTP %s)", url, exc.response.status_code)
+                    continue
                 events[url] = {"chapter": slug, "og": extract_og(detail), "jsonld": extract_jsonld(detail)}
         return {"chapters": chapters, "events": events}
 
@@ -104,7 +114,7 @@ class GdgAdapter(SourceAdapter):
             return None
         og = dict(event.get("og") or {})
         og["title"] = strip_site_suffix(og.get("title"))
-        return draft_from_jsonld(
+        draft = draft_from_jsonld(
             data,
             url=url,
             source_key=self.key,
@@ -115,3 +125,6 @@ class GdgAdapter(SourceAdapter):
             # Chỉ đọc chapter ở Hà Nội: trang không ghi địa chỉ thì mặc định là Hà Nội
             default_city=HANOI,
         )
+        if draft:
+            draft.is_tech = True  # GDG chỉ tổ chức sự kiện công nghệ
+        return draft

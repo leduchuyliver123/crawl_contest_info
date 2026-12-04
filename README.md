@@ -1,6 +1,6 @@
 # crawl_contest_info: Web tổng hợp hackathon Hà Nội
 
-Web gom hackathon tổ chức ở **Hà Nội** và hackathon **online** vào một danh sách, hiển thị thông tin tóm tắt và luôn dẫn về **trang đăng ký gốc** của ban tổ chức.
+Web gom **hackathon** (ở Hà Nội và online) cùng các **workshop, meetup, hội thảo về lập trình/công nghệ ở Hà Nội** vào một danh sách, hiển thị thông tin tóm tắt và luôn dẫn về **trang đăng ký gốc** của ban tổ chức.
 
 Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thiết kế web tổng hợp hackathon Hà Nội](https://claude.ai/artifact/PNNE7vRjGCbEJePmxvYpKb)
 
@@ -18,9 +18,10 @@ Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thi�
 - [x] **Tin tức RSS** (mặc định: VnExpress): bài báo nhắc tới hackathon được đưa vào hàng chờ để admin xác minh, không hiện thẳng lên web
 - [x] Form **Gửi cuộc thi** (`/submit`) có chống spam
 - [x] Trang **quản trị** (`/admin`): duyệt/ẩn, nhập link (đọc JSON-LD tự động), tạo tay, sửa cuộc thi, xem lỗi crawler
-- [x] 88 test, chạy qua trên SQLite và PostgreSQL
+- [x] 117 test, chạy qua trên SQLite và PostgreSQL
+- [x] **Workshop, meetup, hội thảo** về lập trình/công nghệ ở Hà Nội (từ Luma và GDG), có lọc theo loại sự kiện
 - [ ] Deploy (cần tài khoản hosting và CSDL: xem mục [Deploy](#deploy))
-- [ ] Alembic migration: chưa cần vì giai đoạn này chỉ thêm bảng mới (`leads`), chưa đổi cột cũ
+- [ ] Alembic migration: chưa cần. Bảng mới được `create_all` tạo, cột mới (như `kind`) được `add_missing_columns` tự thêm vào CSDL cũ. Khi cần đổi tên/kiểu hay xoá cột thì chuyển sang Alembic
 - [ ] Chuyển giao diện sang Next.js: tạm hoãn, giao diện FastAPI + Jinja2 hiện tại đủ cho MVP
 
 ## Cấu trúc thư mục
@@ -104,7 +105,7 @@ Mỗi lần chạy ghi một dòng vào bảng `crawl_runs` (số mục tìm th�
 
 | Endpoint | Mô tả |
 | --- | --- |
-| `GET /api/hackathons` | Danh sách. Tham số: `scope=hanoi\|online`, `format=offline\|online\|hybrid`, `status=upcoming\|open\|ongoing\|ended\|all` (mặc định ẩn cuộc thi đã kết thúc), `q` (tìm không dấu), `tag`, `page`, `page_size` |
+| `GET /api/hackathons` | Danh sách sự kiện. Tham số: `kind=hackathon\|workshop\|meetup\|conference\|other` (bỏ trống = mọi loại), `scope=hanoi\|online`, `format=offline\|online\|hybrid`, `status=upcoming\|open\|ongoing\|ended\|all` (mặc định ẩn cuộc thi đã kết thúc), `q` (tìm không dấu), `tag`, `page`, `page_size` |
 | `GET /api/hackathons/{slug}` | Chi tiết một cuộc thi |
 | `GET /` , `GET /hackathon/{slug}` | Trang HTML |
 
@@ -164,6 +165,17 @@ Hệ thống gồm hai phần chạy riêng nhưng dùng chung một CSDL Postgr
 1. Tạo `crawler/adapters/<ten>.py` với lớp con của `SourceAdapter`: `fetch()` gọi mạng qua `self.http` (đã có robots.txt và giãn cách) rồi trả về dữ liệu thô dạng JSON; `parse()` chuyển dữ liệu thô thành `EventDraft`, không gọi mạng. Nếu trang có JSON-LD kiểu Event (GDG, Luma...), dùng các hàm trong `crawler/jsonld.py`.
 2. Đăng ký adapter trong `crawler/adapters/__init__.py` và khai báo trong `crawler/sources.yaml`.
 3. Chạy `python -m crawler.run --source <ten> --save-raw --dry-run`, lấy file trong `data/raw/` làm fixture, rồi viết test cho `parse()`.
+
+## Sự kiện được giữ lại
+
+| Loại | Giữ khi | Nguồn |
+| --- | --- | --- |
+| Hackathon (kể cả datathon, ideathon, buildathon, game jam) | tổ chức ở Hà Nội, hoặc online (nếu nguồn bật `include_online`) | Luma, GDG, Devpost, nhập tay |
+| Workshop, meetup, hội thảo, sự kiện khác | **liên quan tới lập trình/công nghệ** và tổ chức ở **Hà Nội** (trực tiếp hoặc hybrid), nếu nguồn bật `include_tech_events` | Luma, GDG, nhập tay |
+
+- "Liên quan tới lập trình/công nghệ" được nhận ra bằng từ khoá trong tên và mô tả (`code`, `lập trình`, `developer`, `Python`, `AI`, `cloud`, `AWS`, `blockchain`, `tech talk`, `study jam`...; xem `_TECH` trong `crawler/pipeline/filters.py`). Sự kiện của GDG luôn được coi là sự kiện công nghệ. Viết tắt như `AI`, `IT` chỉ tính khi viết HOA, vì "ai" trong tiếng Việt là từ thường.
+- Loại sự kiện được đoán từ tên rồi tới mô tả: workshop (workshop, study jam, bootcamp, đào tạo...), hội thảo (conference, summit, DevFest, hội thảo...), meetup (meetup, coffee, tech talk, giao lưu...), còn lại là "Sự kiện". Đoán sai thì sửa ở trang admin.
+- Từ khoá chắc chắn sẽ có lúc bắt nhầm (một buổi giao lưu chỉ nhắc tới AI) hoặc bỏ sót. Thêm hoặc bớt từ khoá trong `filters.py` và chạy `pytest` để kiểm tra.
 
 ## Lưu ý về dữ liệu
 

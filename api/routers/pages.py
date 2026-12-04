@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from api import formatting
 from api.deps import get_session
 from api.queries import SCOPES, get_by_slug, list_hackathons
+from core.schemas import Kind
 
 PAGE_SIZE = 20
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "templates")
@@ -24,6 +25,7 @@ templates.env.globals.update(
     days_left=formatting.days_left,
     where_label=formatting.where_label,
     FORMAT_LABEL=formatting.FORMAT_LABEL,
+    KIND_LABEL=formatting.KIND_LABEL,
     STATUS_LABEL=formatting.STATUS_LABEL,
 )
 
@@ -34,17 +36,21 @@ router = APIRouter(include_in_schema=False)
 def index(
     request: Request,
     scope: str | None = None,
+    kind: str | None = None,
     q: str | None = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     session: Session = Depends(get_session),
 ):
     scope = scope if scope in SCOPES else None
-    items, total = list_hackathons(session, scope=scope, q=q, page=page, page_size=PAGE_SIZE)
+    kind = kind if kind in Kind.ALL else None
+    items, total = list_hackathons(session, scope=scope, kind=kind, q=q, page=page, page_size=PAGE_SIZE)
     pages = max(1, ceil(total / PAGE_SIZE))
 
-    def page_url(n: int) -> str:
-        params = {k: v for k, v in {"scope": scope, "q": q, "page": n}.items() if v}
-        return "/?" + urlencode(params)
+    def link(**changes) -> str:
+        """URL của trang danh sách khi đổi một bộ lọc, giữ nguyên các bộ lọc khác."""
+        params = {"kind": kind, "scope": scope, "q": q, **changes}
+        query = urlencode({k: v for k, v in params.items() if v})
+        return "/?" + query if query else "/"
 
     return templates.TemplateResponse(
         request,
@@ -53,11 +59,14 @@ def index(
             "items": items,
             "total": total,
             "scope": scope,
+            "kind": kind,
             "q": q or "",
             "page": page,
             "pages": pages,
-            "prev_url": page_url(page - 1) if page > 1 else None,
-            "next_url": page_url(page + 1) if page < pages else None,
+            "link": link,
+            "kinds": [Kind.HACKATHON, Kind.WORKSHOP, Kind.MEETUP, Kind.CONFERENCE],
+            "prev_url": link(page=page - 1) if page > 1 else None,
+            "next_url": link(page=page + 1) if page < pages else None,
         },
     )
 

@@ -10,8 +10,8 @@
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}
 
 <section class="admin-block">
-  <h2>Cuộc thi chờ duyệt ({{ pending | length }})</h2>
-  {% if not pending %}<p class="muted">Không có cuộc thi nào chờ duyệt.</p>{% endif %}
+  <h2>Sự kiện chờ duyệt ({{ pending | length }})</h2>
+  {% if not pending %}<p class="muted">Không có sự kiện nào chờ duyệt.</p>{% endif %}
   <table class="admin-table">
     {% for h in pending %}
     <tr>
@@ -59,7 +59,7 @@
 
 <section class="admin-block">
   <h2>Tin tức cần xác minh ({{ leads | length }})</h2>
-  <p class="muted">Bài báo không phải trang đăng ký. Đọc bài, tìm link đăng ký gốc của cuộc thi rồi dán vào ô bên cạnh.</p>
+  <p class="muted">Bài báo không phải trang đăng ký. Đọc bài, tìm link đăng ký gốc của sự kiện rồi dán vào ô bên cạnh.</p>
   {% if not leads %}<p class="muted">Chưa có tin mới.</p>{% endif %}
   <table class="admin-table">
     {% for l in leads %}
@@ -84,20 +84,20 @@
 </section>
 
 <section class="admin-block">
-  <h2>Thêm cuộc thi</h2>
+  <h2>Thêm sự kiện</h2>
   <form method="post" action="/admin/import" class="inline-form">{{ csrf_field() }}
     <input type="url" name="url" required placeholder="Link trang sự kiện (Luma, GDG, trang BTC...)">
     <button>Nhập từ link</button>
   </form>
   <form method="post" action="/admin/create" class="inline-form">{{ csrf_field() }}
-    <input type="text" name="title" required placeholder="Tên cuộc thi">
+    <input type="text" name="title" required placeholder="Tên sự kiện">
     <input type="url" name="url" required placeholder="Link đăng ký">
     <button class="secondary">Tạo tay</button>
   </form>
 </section>
 
 <section class="admin-block">
-  <h2>Tìm và sửa cuộc thi</h2>
+  <h2>Tìm và sửa sự kiện</h2>
   <form method="get" action="/admin" class="inline-form">
     <input type="search" name="q" value="{{ q }}" placeholder="Tên, BTC, link...">
     <button>Tìm</button>
@@ -117,7 +117,7 @@
 <section class="admin-block">
   <h2>Dữ liệu theo nguồn</h2>
   <table class="admin-table compact">
-    <tr><th>Nguồn</th><th>Trạng thái duyệt</th><th>Số cuộc thi</th></tr>
+    <tr><th>Nguồn</th><th>Trạng thái duyệt</th><th>Số sự kiện</th></tr>
     {% for name, state, count in per_source %}<tr><td>{{ name }}</td><td>{{ state }}</td><td>{{ count }}</td></tr>{% endfor %}
   </table>
 </section>

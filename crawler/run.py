@@ -32,7 +32,7 @@ from core.models import CrawlRun, Source
 from core.schemas import EventDraft
 from crawler.adapters import ADAPTERS
 from crawler.http import PoliteClient, RobotsDisallowed
-from crawler.pipeline.filters import classify_location, is_hackathon
+from crawler.pipeline.filters import decide
 from crawler.pipeline.normalize import normalize_draft
 from crawler.pipeline.store import (
     MERGED, NEW, UPDATED, get_or_create_source, refresh_statuses, store_leads, upsert,
@@ -76,19 +76,20 @@ def _source_row(session: Session, key: str) -> Source:
     return get_or_create_source(session, key, adapter.name, adapter.kind, adapter.base_url)
 
 
-def select_drafts(drafts: list[EventDraft], include_online: bool, report: RunReport) -> list[EventDraft]:
-    """Chuẩn hoá rồi lọc: chỉ giữ hackathon ở Hà Nội hoặc online."""
+def select_drafts(drafts: list[EventDraft], settings: dict[str, Any], report: RunReport) -> list[EventDraft]:
+    """Chuẩn hoá rồi lọc: hackathon ở Hà Nội/online; workshop, meetup công nghệ ở Hà Nội."""
     kept = []
     for draft in drafts:
         draft = normalize_draft(draft)
-        if not is_hackathon(draft):
-            report.dropped.append((draft.title, "không phải hackathon"))
-            continue
-        decision = classify_location(draft, include_online)
+        decision = decide(
+            draft,
+            include_online=bool(settings.get("include_online", True)),
+            include_tech_events=bool(settings.get("include_tech_events", False)),
+        )
         if not decision.keep:
             report.dropped.append((draft.title, decision.reason))
             continue
-        draft.format, draft.city = decision.format, decision.city
+        draft.kind, draft.format, draft.city = decision.kind, decision.format, decision.city
         kept.append(draft)
     return kept
 
@@ -139,7 +140,7 @@ def run_source(
             return report
         drafts = adapter.parse(raw)
         report.found = len(drafts)
-        kept = select_drafts(drafts, bool(settings.get("include_online", True)), report)
+        kept = select_drafts(drafts, settings, report)
         report.kept = len(kept)
         report.kept_drafts = kept
 
@@ -197,7 +198,7 @@ def print_report(reports: list[RunReport], verbose: bool = False, dry_run: bool 
         if dry_run or verbose:
             for d in r.kept_drafts:
                 where = d.city or d.format
-                print(f"    + {d.title} | {_fmt_dt(d)} | {where} | {d.url}")
+                print(f"    + [{d.kind}] {d.title} | {_fmt_dt(d)} | {where} | {d.url}")
         if verbose:
             for title, reason in r.dropped:
                 print(f"    - {title}: {reason}")

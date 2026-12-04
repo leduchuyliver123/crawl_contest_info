@@ -21,6 +21,17 @@ class Status:
     ALL = (UPCOMING, OPEN, ONGOING, ENDED)
 
 
+class Kind:
+    """Loại sự kiện."""
+
+    HACKATHON = "hackathon"
+    WORKSHOP = "workshop"  # workshop, study jam, bootcamp, lớp học
+    MEETUP = "meetup"  # meetup, tech talk, giao lưu
+    CONFERENCE = "conference"  # hội thảo, DevFest, summit
+    OTHER = "other"  # sự kiện công nghệ khác
+    ALL = (HACKATHON, WORKSHOP, MEETUP, CONFERENCE, OTHER)
+
+
 class ReviewState:
     PENDING = "pending"
     APPROVED = "approved"
@@ -61,6 +72,8 @@ class EventDraft:
     prize_text: str | None = None
     image_url: str | None = None
     is_hackathon: bool | None = None  # True nếu nguồn chỉ đăng hackathon (Devpost)
+    is_tech: bool | None = None  # True nếu nguồn chỉ đăng sự kiện công nghệ (GDG)
+    kind: str | None = None  # do bước lọc gán (xem crawler/pipeline/filters.py)
 
 
 @dataclass
