@@ -1,0 +1,116 @@
+{
+  "_note": "Dữ liệu mẫu TỔNG HỢP theo đúng định dạng api.lu.ma (tên sự kiện, địa điểm là giả). Chạy 'python -m crawler.run --source luma --save-raw' để lấy dữ liệu thật.",
+  "entries": [
+    {
+      "event": {
+        "api_id": "evt-hn1",
+        "name": "AI Agents Hackathon Hanoi",
+        "url": "ai-agents-hanoi",
+        "start_at": "2026-12-27T01:30:00.000Z",
+        "end_at": "2026-12-27T11:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "offline",
+        "cover_url": "https://images.lumacdn.com/event-covers/ai-agents.png",
+        "geo_address_info": {
+          "address": "Hanoi Innovation Hub",
+          "city": "Hà Nội",
+          "city_state": "Cầu Giấy, Hà Nội",
+          "country": "Vietnam",
+          "country_code": "VN"
+        }
+      },
+      "calendar": {
+        "api_id": "cal-AIBVN",
+        "name": "AI Builders Vietnam",
+        "is_personal": false,
+        "location": {
+          "city": "Hà Nội",
+          "country_code": "VN"
+        }
+      }
+    },
+    {
+      "event": {
+        "api_id": "evt-hcm1",
+        "name": "Saigon Web3 Hackathon",
+        "url": "saigon-web3",
+        "start_at": "2027-01-10T02:00:00.000Z",
+        "end_at": "2027-01-11T10:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "offline",
+        "geo_address_info": {
+          "address": "District 1",
+          "city": "Ho Chi Minh City",
+          "city_state": "Ho Chi Minh City",
+          "country": "Vietnam",
+          "country_code": "VN"
+        }
+      },
+      "calendar": {
+        "api_id": "cal-SGW3",
+        "name": "Saigon Web3",
+        "is_personal": false,
+        "location": null
+      }
+    },
+    {
+      "event": {
+        "api_id": "evt-on1",
+        "name": "Vietnam Online Buildathon",
+        "url": "vn-online-buildathon",
+        "start_at": "2027-01-05T13:00:00.000Z",
+        "end_at": "2027-01-19T13:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "online",
+        "cover_url": null,
+        "geo_address_info": null
+      },
+      "calendar": {
+        "api_id": "cal-person",
+        "name": "Nguyen Van A",
+        "is_personal": true,
+        "location": null
+      }
+    },
+    {
+      "event": {
+        "api_id": "evt-hn2",
+        "name": "Hanoi AI Meetup #12",
+        "url": "hanoi-ai-meetup-12",
+        "start_at": "2026-12-12T11:00:00.000Z",
+        "end_at": "2026-12-12T13:00:00.000Z",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "location_type": "offline",
+        "geo_address_info": {
+          "address": "Toong Coworking",
+          "city": "Hà Nội",
+          "city_state": "Hà Nội",
+          "country": "Vietnam",
+          "country_code": "VN"
+        }
+      },
+      "calendar": {
+        "api_id": "cal-AIBVN",
+        "name": "AI Builders Vietnam",
+        "is_personal": false,
+        "location": null
+      }
+    }
+  ],
+  "details": {
+    "ai-agents-hanoi": {
+      "og": {
+        "title": "AI Agents Hackathon Hanoi · Luma",
+        "url": "https://luma.com/ai-agents-hanoi"
+      },
+      "jsonld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "Event",
+          "name": "AI Agents Hackathon Hanoi",
+          "description": "Một ngày xây dựng AI agent cùng cộng đồng AI Builders Vietnam. Giải thưởng 50 triệu đồng."
+        }
+      ]
+    }
+  }
+}

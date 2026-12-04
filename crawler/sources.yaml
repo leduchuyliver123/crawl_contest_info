@@ -4,6 +4,20 @@
 #   include_online : giữ cả hackathon online (gắn nhãn "Online" để lọc riêng)
 #   min_interval   : số giây tối thiểu giữa hai request tới cùng tên miền
 #   options        : tham số riêng của từng adapter
+#   Thứ tự nguồn = thứ tự chạy. Khi trùng cuộc thi, link được ưu tiên: Luma > GDG > Devpost.
+
+luma:
+  enabled: true
+  auto_approve: true
+  include_online: true
+  min_interval: 1.0
+  options:
+    queries: [hanoi, "ha noi", "hà nội", "hackathon vietnam"]
+    # Calendar cộng đồng hay đăng sự kiện ở Hà Nội: slug (phần sau luma.com/) hoặc mã cal-...
+    calendars: []
+    max_pages: 2           # mỗi trang 50 sự kiện
+    fetch_details: true    # mở trang sự kiện có tên giống hackathon để lấy mô tả
+    max_details: 30
 
 devpost:
   enabled: true
@@ -31,3 +45,11 @@ gdg:
       - gdg-on-campus-posts-and-telecommunications-institute-of-technology-hanoi-vietnam
       - gdg-on-campus-vinuniversity-hanoi-vietnam
     prefilter_by_slug: true  # chỉ mở trang chi tiết của sự kiện có tên giống hackathon
+
+google_news:
+  enabled: true
+  # Bài báo chỉ là tín hiệu: được lưu vào hàng chờ ở /admin, không hiện thẳng lên web
+  min_interval: 2.0
+  max_age_days: 90         # bỏ qua bài cũ hơn số ngày này
+  options:
+    queries: ["hackathon Hà Nội", "cuộc thi hackathon sinh viên"]

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Sửa: {{ h.title }} · Quản trị{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<p><a href="/admin">← Quản trị</a>
+  {% if h.review_state == 'approved' %} · <a href="/hackathon/{{ h.slug }}">Xem trên trang</a>{% endif %}</p>
+<h1>{{ h.title }}</h1>
+{% if msg %}<div class="notice">{{ msg }}</div>{% endif %}
+<p class="muted">Nguồn: {{ h.source.name }} · trạng thái: {{ STATUS_LABEL.get(h.status, h.status) }}.
+  Lưu ý: với cuộc thi lấy tự động, lần crawl sau sẽ ghi đè các trường lấy từ nguồn.</p>
+
+<form class="form" method="post" action="/admin/hackathons/{{ h.id }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Tên cuộc thi <input type="text" name="title" required value="{{ h.title }}"></label>
+  <label>Link đăng ký gốc <input type="url" name="url" required value="{{ h.url }}"></label>
+  <label>Ban tổ chức <input type="text" name="organizer" value="{{ h.organizer or '' }}"></label>
+  <label>Tóm tắt (tự viết ngắn gọn, không chép thể lệ)
+    <textarea name="summary" rows="4" maxlength="1000">{{ h.summary or '' }}</textarea></label>
+
+  <div class="grid-2">
+    <label>Hình thức
+      <select name="format">
+        {% for f in formats %}<option value="{{ f }}" {{ 'selected' if h.format == f }}>{{ FORMAT_LABEL[f] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Thành phố <input type="text" name="city" value="{{ h.city or '' }}" placeholder="Hà Nội (để trống nếu online)"></label>
+    <label>Địa điểm <input type="text" name="venue" value="{{ h.venue or '' }}"></label>
+    <label>Địa chỉ theo nguồn <input type="text" name="location_text" value="{{ h.location_text or '' }}"></label>
+  </div>
+
+  <div class="grid-3">
+    <label>Bắt đầu (giờ VN) <input type="datetime-local" name="starts_at" value="{{ times.starts_at }}"></label>
+    <label>Kết thúc <input type="datetime-local" name="ends_at" value="{{ times.ends_at }}"></label>
+    <label>Hạn đăng ký <input type="datetime-local" name="registration_deadline" value="{{ times.registration_deadline }}"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="all_day" {{ 'checked' if h.all_day }}> Chỉ có ngày, không rõ giờ</label>
+
+  <div class="grid-2">
+    <label>Chủ đề (cách nhau bởi dấu phẩy) <input type="text" name="tags" value="{{ h.tags | join(', ') }}"></label>
+    <label>Giải thưởng <input type="text" name="prize_text" value="{{ h.prize_text or '' }}"></label>
+  </div>
+  <label>Ảnh bìa (link) <input type="url" name="image_url" value="{{ h.image_url or '' }}"></label>
+
+  <label>Hiển thị
+    <select name="review_state">
+      <option value="pending" {{ 'selected' if h.review_state == 'pending' }}>Chờ duyệt (chưa hiện)</option>
+      <option value="approved" {{ 'selected' if h.review_state == 'approved' }}>Đã duyệt (hiện trên trang)</option>
+      <option value="rejected" {{ 'selected' if h.review_state == 'rejected' }}>Ẩn</option>
+    </select>
+  </label>
+  <button type="submit">Lưu</button>
+</form>
+{% endblock %}

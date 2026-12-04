@@ -67,3 +67,37 @@ a { color: var(--accent); }
   .facts { grid-template-columns: 1fr; }
   .facts dt { margin-top: 6px; }
 }
+
+/* --- Form gửi cuộc thi và trang quản trị --- */
+.nav-submit { margin-left: auto; font-weight: 600; text-decoration: none; }
+.notice { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.errors { background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px 10px 32px; border-radius: 8px; color: #991b1b; }
+.muted { color: var(--muted); font-size: 14px; }
+.req { color: #b91c1c; }
+.form { display: grid; gap: 12px; max-width: 720px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.form label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.form input, .form textarea, .form select, .inline-form input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-weight: 400; }
+.form small { font-weight: 400; color: var(--muted); }
+.form button, .admin-block button { justify-self: start; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+.admin-block button.secondary { background: #e5e7eb; color: var(--ink); }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.grid-2, .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+.admin-block { margin: 24px 0; }
+.admin-block h2 { font-size: 18px; margin-bottom: 4px; }
+.admin-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.admin-table td, .admin-table th { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; text-align: left; font-size: 14px; word-break: break-word; }
+.admin-table.compact td, .admin-table.compact th { padding: 6px 10px; }
+.admin-table .actions { width: 1%; white-space: nowrap; }
+.admin-table .actions form { display: inline-flex; gap: 6px; margin: 2px 0; flex-wrap: nowrap; }
+.admin-table .actions .inline-form input { flex: none; width: 200px; }
+.inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.inline-form input { flex: 1 1 220px; }
+.row-error td { background: #fef2f2; }
+
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .admin-table .actions { white-space: normal; }
+}

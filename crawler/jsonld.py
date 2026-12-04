@@ -104,3 +104,49 @@ def parse_location(value: Any) -> tuple[str | None, str | None, bool]:
         address = address or text or None
     location_text = ", ".join(p for p in (venue, address) if p) or None
     return venue, location_text, virtual
+
+
+def draft_from_jsonld(
+    data: dict[str, Any],
+    *,
+    url: str,
+    source_key: str,
+    source_event_id: str,
+    og: dict[str, str] | None = None,
+    organizer: str | None = None,
+    default_city: str | None = None,
+):
+    """Chuyển một object JSON-LD Event thành EventDraft (dùng cho GDG, Luma, nhập link tay)."""
+    from core.schemas import EventDraft
+    from crawler.dates import parse_iso
+
+    og = og or {}
+    title = clean_text(data.get("name")) or clean_text(og.get("title"))
+    if not title:
+        return None
+    starts_at, all_day = parse_iso(data.get("startDate"))
+    ends_at, _ = parse_iso(data.get("endDate"))
+    venue, location_text, virtual = parse_location(data.get("location"))
+    fmt = attendance_format(data.get("eventAttendanceMode"))
+    if fmt is None:
+        fmt = Format.ONLINE if virtual and not location_text else Format.OFFLINE
+    description = data.get("description")
+    org = data.get("organizer")
+    if organizer is None and isinstance(org, dict):
+        organizer = clean_text(org.get("name")) or None
+    return EventDraft(
+        source_key=source_key,
+        source_event_id=source_event_id,
+        title=title,
+        url=og.get("url") or url,
+        organizer=organizer,
+        description=description if isinstance(description, str) else None,
+        location_text=location_text,
+        venue=venue,
+        city=None if location_text else default_city,
+        format=fmt,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        all_day=all_day,
+        image_url=first_image(data.get("image")) or og.get("image"),
+    )

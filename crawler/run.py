@@ -34,7 +34,9 @@ from crawler.adapters import ADAPTERS
 from crawler.http import PoliteClient, RobotsDisallowed
 from crawler.pipeline.filters import classify_location, is_hackathon
 from crawler.pipeline.normalize import normalize_draft
-from crawler.pipeline.store import MERGED, NEW, UPDATED, get_or_create_source, refresh_statuses, upsert
+from crawler.pipeline.store import (
+    MERGED, NEW, UPDATED, get_or_create_source, refresh_statuses, store_leads, upsert,
+)
 
 log = logging.getLogger("crawler")
 
@@ -121,6 +123,20 @@ def run_source(
                 path = save_raw_dir / key / f"{now:%Y%m%dT%H%M%SZ}.json"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+        if adapter.produces == "leads":
+            leads = adapter.parse_leads(raw)
+            report.found = len(leads)
+            if dry_run:
+                report.kept = len(leads)
+            else:
+                with session_factory() as session:
+                    source = _source_row(session, key)
+                    report.kept, report.new = store_leads(
+                        session, source, leads, now=now, max_age_days=int(settings.get("max_age_days", 90))
+                    )
+                    source.last_success_at = now
+                    session.commit()
+            return report
         drafts = adapter.parse(raw)
         report.found = len(drafts)
         kept = select_drafts(drafts, bool(settings.get("include_online", True)), report)
@@ -171,6 +187,9 @@ def print_report(reports: list[RunReport], verbose: bool = False, dry_run: bool 
         if r.error:
             print(f"[{r.source}] LỖI: {r.error}")
             continue
+        if ADAPTERS[r.source].produces == "leads":
+            print(f"[{r.source}] tìm thấy {r.found} tin, giữ {r.kept}, mới {r.new} (chờ admin xác minh ở /admin)")
+            continue
         print(
             f"[{r.source}] tìm thấy {r.found}, giữ {r.kept} "
             f"(mới {r.new}, cập nhật {r.updated}, gộp với nguồn khác {r.merged})"
@@ -214,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.list:
         for key, settings in sources.items():
             state = "bật" if settings.get("enabled", True) else "tắt"
-            print(f"{key:10} {state:4} {ADAPTERS[key].name}")
+            print(f"{key:12} {state:4} {ADAPTERS[key].name}")
         return 0
 
     engine = make_engine()

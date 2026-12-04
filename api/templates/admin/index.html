@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Quản trị · Hackathon Hà Nội{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+
+{% block content %}
+<h1>Quản trị</h1>
+{% if msg %}<div class="notice">{{ msg }}</div>{% endif %}
+
+<section class="admin-block">
+  <h2>Cuộc thi chờ duyệt ({{ pending | length }})</h2>
+  {% if not pending %}<p class="muted">Không có cuộc thi nào chờ duyệt.</p>{% endif %}
+  <table class="admin-table">
+    {% for h in pending %}
+    <tr>
+      <td>
+        <a href="/admin/hackathons/{{ h.id }}"><strong>{{ h.title }}</strong></a><br>
+        <span class="muted">{{ fmt_range(h) }} · {{ where_label(h) or 'chưa rõ địa điểm' }} · {{ h.source.name }}</span><br>
+        <a href="{{ h.url }}" target="_blank" rel="noopener" class="muted">{{ h.url }}</a>
+      </td>
+      <td class="actions">
+        <form method="post" action="/admin/hackathons/{{ h.id }}/review">{{ csrf_field() }}
+          <button name="action" value="approve">Duyệt</button>
+          <button name="action" value="reject" class="secondary">Ẩn</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="admin-block">
+  <h2>Link người dùng gửi ({{ submissions | length }})</h2>
+  {% if not submissions %}<p class="muted">Chưa có link mới.</p>{% endif %}
+  <table class="admin-table">
+    {% for s in submissions %}
+    <tr>
+      <td>
+        <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.url }}</a><br>
+        <span class="muted">{{ fmt_datetime(s.created_at) }}{% if s.contact_email %} · {{ s.contact_email }}{% endif %}</span>
+        {% if s.note %}<div>{{ s.note }}</div>{% endif %}
+      </td>
+      <td class="actions">
+        <form method="post" action="/admin/import">{{ csrf_field() }}
+          <input type="hidden" name="url" value="{{ s.url }}">
+          <input type="hidden" name="submission_id" value="{{ s.id }}">
+          <button>Nhập</button>
+        </form>
+        <form method="post" action="/admin/submissions/{{ s.id }}/dismiss">{{ csrf_field() }}
+          <button class="secondary">Bỏ qua</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="admin-block">
+  <h2>Tin tức cần xác minh ({{ leads | length }})</h2>
+  <p class="muted">Bài báo không phải trang đăng ký. Đọc bài, tìm link đăng ký gốc của cuộc thi rồi dán vào ô bên cạnh.</p>
+  {% if not leads %}<p class="muted">Chưa có tin mới.</p>{% endif %}
+  <table class="admin-table">
+    {% for l in leads %}
+    <tr>
+      <td>
+        <a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a><br>
+        <span class="muted">{{ l.publisher or '' }} · {{ fmt_date(l.published_at) }}</span>
+      </td>
+      <td class="actions">
+        <form method="post" action="/admin/import" class="inline-form">{{ csrf_field() }}
+          <input type="hidden" name="lead_id" value="{{ l.id }}">
+          <input type="url" name="url" required placeholder="Link đăng ký gốc">
+          <button>Nhập</button>
+        </form>
+        <form method="post" action="/admin/leads/{{ l.id }}/dismiss">{{ csrf_field() }}
+          <button class="secondary">Bỏ qua</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="admin-block">
+  <h2>Thêm cuộc thi</h2>
+  <form method="post" action="/admin/import" class="inline-form">{{ csrf_field() }}
+    <input type="url" name="url" required placeholder="Link trang sự kiện (Luma, GDG, trang BTC...)">
+    <button>Nhập từ link</button>
+  </form>
+  <form method="post" action="/admin/create" class="inline-form">{{ csrf_field() }}
+    <input type="text" name="title" required placeholder="Tên cuộc thi">
+    <input type="url" name="url" required placeholder="Link đăng ký">
+    <button class="secondary">Tạo tay</button>
+  </form>
+</section>
+
+<section class="admin-block">
+  <h2>Tìm và sửa cuộc thi</h2>
+  <form method="get" action="/admin" class="inline-form">
+    <input type="search" name="q" value="{{ q }}" placeholder="Tên, BTC, link...">
+    <button>Tìm</button>
+  </form>
+  {% if q %}
+  <table class="admin-table">
+    {% for h in found %}
+    <tr><td><a href="/admin/hackathons/{{ h.id }}">{{ h.title }}</a>
+      <span class="muted">· {{ fmt_range(h) }} · {{ h.review_state }} · {{ h.source.name }}</span></td></tr>
+    {% else %}
+    <tr><td class="muted">Không tìm thấy.</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+
+<section class="admin-block">
+  <h2>Dữ liệu theo nguồn</h2>
+  <table class="admin-table compact">
+    <tr><th>Nguồn</th><th>Trạng thái duyệt</th><th>Số cuộc thi</th></tr>
+    {% for name, state, count in per_source %}<tr><td>{{ name }}</td><td>{{ state }}</td><td>{{ count }}</td></tr>{% endfor %}
+  </table>
+</section>
+
+<section class="admin-block">
+  <h2>Lần chạy crawler gần đây</h2>
+  <table class="admin-table compact">
+    <tr><th>Bắt đầu</th><th>Nguồn</th><th>Tìm thấy</th><th>Giữ</th><th>Mới</th><th>Cập nhật</th><th>Lỗi</th></tr>
+    {% for r in runs %}
+    <tr class="{{ 'row-error' if r.error }}">
+      <td>{{ fmt_datetime(r.started_at) }}</td><td>{{ r.source.key }}</td><td>{{ r.items_found }}</td>
+      <td>{{ r.items_kept }}</td><td>{{ r.items_new }}</td><td>{{ r.items_updated }}</td><td>{{ r.error or '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
