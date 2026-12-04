@@ -18,7 +18,7 @@ Tài liệu thiết kế (nguồn dữ liệu, kiến trúc, lộ trình): [Thi�
 - [x] **Tin tức RSS** (mặc định: VnExpress): bài báo nhắc tới hackathon được đưa vào hàng chờ để admin xác minh, không hiện thẳng lên web
 - [x] Form **Gửi cuộc thi** (`/submit`) có chống spam
 - [x] Trang **quản trị** (`/admin`): duyệt/ẩn, nhập link (đọc JSON-LD tự động), tạo tay, sửa cuộc thi, xem lỗi crawler
-- [x] 117 test, chạy qua trên SQLite và PostgreSQL
+- [x] 120 test, chạy qua trên SQLite và PostgreSQL
 - [x] **Workshop, meetup, hội thảo** về lập trình/công nghệ ở Hà Nội (từ Luma và GDG), có lọc theo loại sự kiện
 - [ ] Deploy (cần tài khoản hosting và CSDL: xem mục [Deploy](#deploy))
 - [ ] Alembic migration: chưa cần. Bảng mới được `create_all` tạo, cột mới (như `kind`) được `add_missing_columns` tự thêm vào CSDL cũ. Khi cần đổi tên/kiểu hay xoá cột thì chuyển sang Alembic

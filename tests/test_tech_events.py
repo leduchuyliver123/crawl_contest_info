@@ -178,3 +178,37 @@ def test_admin_can_change_kind(client, session_factory):
     )
     assert resp.status_code == 303
     assert "Hanoi AI Meetup #12" in titles(client.get("/api/hackathons?kind=workshop"))
+
+
+
+# --- Các lỗi thấy ở lần chạy thật ------------------------------------------
+def test_double_encoded_title_is_unescaped():
+    from crawler.pipeline.normalize import normalize_draft
+
+    d = normalize_draft(draft("Tech &amp;amp; Innovation Workshop", organizer="A &amp; B"))
+    assert (d.title, d.organizer) == ("Tech &amp; Innovation Workshop", "A & B")
+    assert normalize_draft(draft("Tech &amp; Innovation Workshop")).title == "Tech & Innovation Workshop"
+
+
+def test_description_mentioning_hackathon_does_not_make_a_hackathon():
+    d = draft("GDGoC VinUniversity - First Meeting", description="Năm nay CLB sẽ tổ chức hackathon và workshop", is_tech=True)
+    assert classify_kind(d) == Kind.WORKSHOP
+
+
+def test_gdg_event_with_wrong_region_still_counts_as_hanoi():
+    from crawler.adapters.gdg import GdgAdapter
+
+    def event(address):
+        return {"chapter": "gdg-on-campus-vinuniversity-hanoi-vietnam", "og": {}, "jsonld": [{
+            "@type": "Event", "name": "Workshop: Vibe Code", "startDate": "2026-12-12T09:00:00+07:00",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": {"@type": "Place", "name": "VinUniversity", "address": address}}]}
+
+    adapter = GdgAdapter(None)
+    wrong = adapter.parse_event("https://gdg.community.dev/events/details/a/", event(
+        {"@type": "PostalAddress", "addressLocality": "Ocean park, Gia Lâm", "addressRegion": "Tashkent", "addressCountry": "UZ"}), "GDGoC VinUni")
+    assert wrong.city == HANOI
+    assert decide(wrong, include_tech_events=True).keep
+    elsewhere = adapter.parse_event("https://gdg.community.dev/events/details/b/", event(
+        {"@type": "PostalAddress", "addressLocality": "Quận 1", "addressRegion": "Ho Chi Minh City"}), "GDGoC VinUni")
+    assert elsewhere.city is None and not decide(elsewhere, include_tech_events=True).keep

@@ -25,6 +25,10 @@ _DISTRICTS = re.compile(
     r"|nam tu liem|bac tu liem|tu liem|ha dong|gia lam|dong anh|thanh tri|my dinh|me tri|dai mo)\b"
 )
 _VIETNAM = re.compile(r"\b(viet ?nam)\b")
+_OTHER_CITIES = re.compile(
+    r"\b(ho chi minh|hcmc?|tp\.? ?hcm|sai ?gon|thu duc|da nang|hai phong|can tho|hue|nha trang|quy nhon"
+    r"|vung tau|bien hoa|da lat|singapore|bangkok|kuala lumpur|jakarta|manila|tokyo|seoul)\b"
+)
 
 
 # Từ khoá cho thấy sự kiện liên quan tới lập trình / công nghệ (so trên chuỗi đã bỏ dấu, chữ thường)
@@ -51,9 +55,11 @@ def looks_like_hackathon(text: str | None) -> bool:
 
 
 def is_hackathon(draft: EventDraft) -> bool:
+    """Xét tên và tag, không xét mô tả: mô tả hay nhắc tới hackathon dù sự kiện không phải
+    hackathon (ví dụ buổi giới thiệu CLB "sắp tới chúng mình sẽ tổ chức hackathon")."""
     if draft.is_hackathon:
         return True
-    return looks_like_hackathon(" ".join([draft.title, draft.description or "", " ".join(draft.tags)]))
+    return looks_like_hackathon(" ".join([draft.title, " ".join(draft.tags)]))
 
 
 def looks_like_tech(text: str | None) -> bool:
@@ -83,6 +89,11 @@ def mentions_hanoi(text: str | None) -> bool:
         return True
     # Tên quận dễ trùng nơi khác, nên chỉ tính khi có kèm "Việt Nam"
     return bool(_DISTRICTS.search(t) and _VIETNAM.search(t))
+
+
+def mentions_other_city(text: str | None) -> bool:
+    """Địa chỉ nhắc tới thành phố khác Hà Nội (dùng khi nguồn là cộng đồng ở Hà Nội)."""
+    return bool(_OTHER_CITIES.search(fold(text)))
 
 
 @dataclass

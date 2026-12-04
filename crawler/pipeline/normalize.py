@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from dataclasses import replace
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -42,14 +43,18 @@ def normalize_draft(draft: EventDraft) -> EventDraft:
     if image and image.startswith("//"):
         image = "https:" + image
     description = strip_html(draft.description)
+    def unescape(text: str | None) -> str:
+        # Có nguồn mã hoá HTML hai lần ("Tech &amp; Innovation"), nên giải mã thêm một lượt
+        return clean_text(html.unescape(text or ""))
+
     return replace(
         draft,
-        title=strip_leading_symbols(clean_text(draft.title)),
+        title=strip_leading_symbols(unescape(draft.title)),
         url=canonical_url(draft.url),
-        organizer=clean_text(draft.organizer) or None,
+        organizer=unescape(draft.organizer) or None,
         description=truncate(description, SUMMARY_LIMIT) if description else None,
-        location_text=clean_text(draft.location_text) or None,
-        venue=clean_text(draft.venue) or None,
+        location_text=unescape(draft.location_text) or None,
+        venue=unescape(draft.venue) or None,
         tags=clean_tags(draft.tags),
         image_url=image or None,
     )

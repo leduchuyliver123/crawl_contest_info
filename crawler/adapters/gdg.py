@@ -26,7 +26,7 @@ from core.schemas import EventDraft
 from core.text import clean_text
 from crawler.adapters.base import SourceAdapter
 from crawler.jsonld import draft_from_jsonld, extract_jsonld, extract_og, find_event
-from crawler.pipeline.filters import looks_like_hackathon
+from crawler.pipeline.filters import looks_like_hackathon, mentions_other_city
 
 log = logging.getLogger(__name__)
 
@@ -127,4 +127,8 @@ class GdgAdapter(SourceAdapter):
         )
         if draft:
             draft.is_tech = True  # GDG chỉ tổ chức sự kiện công nghệ
+            # Chapter ở Hà Nội: địa chỉ không nhắc thành phố khác thì coi là Hà Nội
+            # (GDG có lúc ghi sai vùng, ví dụ "Gia Lâm, Tashkent")
+            if draft.city is None and not mentions_other_city(draft.location_text):
+                draft.city = HANOI
         return draft

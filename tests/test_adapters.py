@@ -123,7 +123,7 @@ def test_gdg_parse_fixture():
     assert hack.organizer == "GDG Ha Noi"
     assert hack.venue == "Hanoi Innovation Hub"
     assert hack.location_text == "Hanoi Innovation Hub, 1 Phố Ví Dụ, Cầu Giấy, Hanoi"  # bỏ addressCountry sai
-    assert hack.city is None  # có địa chỉ thì để bước lọc tự nhận ra Hà Nội
+    assert hack.city == HANOI  # chapter ở Hà Nội, địa chỉ không nhắc thành phố khác
     assert hack.starts_at == datetime(2026, 12, 20, 1, tzinfo=UTC)
     assert hack.ends_at == datetime(2026, 12, 21, 10, tzinfo=UTC)
     assert not hack.all_day
