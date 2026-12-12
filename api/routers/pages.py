@@ -1,4 +1,4 @@
-"""Trang HTML (bản thô của giai đoạn 1; giai đoạn 2 chuyển sang Next.js)."""
+"""Trang HTML: danh sách, chi tiết, giới thiệu (render phía server bằng Jinja2)."""
 
 from __future__ import annotations
 
@@ -11,9 +11,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from api import formatting
+from api import formatting, ical
 from api.deps import get_session
+from api.routers import feeds
 from api.queries import SCOPES, get_by_slug, list_hackathons
+from core import config
 from core.schemas import Kind
 
 PAGE_SIZE = 20
@@ -46,6 +48,9 @@ def index(
     items, total = list_hackathons(session, scope=scope, kind=kind, q=q, page=page, page_size=PAGE_SIZE)
     pages = max(1, ceil(total / PAGE_SIZE))
 
+    base = feeds.base_url(request)
+    follow = feeds.filter_query(kind, scope, q)
+
     def link(**changes) -> str:
         """URL của trang danh sách khi đổi một bộ lọc, giữ nguyên các bộ lọc khác."""
         params = {"kind": kind, "scope": scope, "q": q, **changes}
@@ -67,6 +72,10 @@ def index(
             "kinds": [Kind.HACKATHON, Kind.WORKSHOP, Kind.MEETUP, Kind.CONFERENCE],
             "prev_url": link(page=page - 1) if page > 1 else None,
             "next_url": link(page=page + 1) if page < pages else None,
+            "ics_url": f"{base}/calendar.ics{follow}",
+            "webcal_url": "webcal://" + f"{base}/calendar.ics{follow}".split("://", 1)[1],
+            "rss_url": f"{base}/rss.xml{feeds.filter_query(kind, scope, None)}",
+            "filter_label": feeds.filter_label(kind, scope),
         },
     )
 
@@ -77,5 +86,14 @@ def detail(request: Request, slug: str, session: Session = Depends(get_session))
     if hackathon is None:
         return templates.TemplateResponse(request, "404.html", {}, status_code=404)
     return templates.TemplateResponse(
-        request, "detail.html", {"h": hackathon, "json_ld": formatting.event_json_ld(hackathon)}
+        request,
+        "detail.html",
+        {"h": hackathon, "json_ld": formatting.event_json_ld(hackathon), "gcal_url": ical.google_calendar_url(hackathon)},
+    )
+
+
+@router.get("/gioi-thieu", response_class=HTMLResponse)
+def about(request: Request):
+    return templates.TemplateResponse(
+        request, "about.html", {"contact_email": config.CONTACT_EMAIL, "base": feeds.base_url(request)}
     )
