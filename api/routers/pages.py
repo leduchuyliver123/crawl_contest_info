@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 
 from api import formatting, ical
 from api.deps import get_session
-from api.routers import feeds
 from api.queries import SCOPES, get_by_slug, list_hackathons
+from api.routers import feeds
 from core import config
 from core.schemas import Kind
 
