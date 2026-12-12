@@ -8,7 +8,8 @@ from sqlalchemy import func, select
 from core.config import HANOI
 from core.models import Hackathon, Lead
 from core.schemas import Format, QueueState
-from crawler.adapters.news_rss import NewsRssAdapter, strip_publisher
+from crawler.adapters.news_rss import NewsRssAdapter
+from crawler.feeds import strip_publisher
 from crawler.adapters.luma import LumaAdapter, is_vietnam
 from crawler.run import run_source
 from tests.conftest import FIXTURES, NOW, load_fixture, mock_http

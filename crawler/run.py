@@ -29,13 +29,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from core import config
 from core.db import init_db, make_engine, make_sessionmaker
 from core.models import CrawlRun, Source
-from core.schemas import EventDraft
+from core.schemas import EventDraft, LeadDraft
 from crawler.adapters import ADAPTERS
 from crawler.http import PoliteClient, RobotsDisallowed
 from crawler.pipeline.filters import decide
 from crawler.pipeline.normalize import normalize_draft
 from crawler.pipeline.store import (
-    MERGED, NEW, UPDATED, get_or_create_source, refresh_statuses, store_leads, upsert,
+    MERGED, NEW, UPDATED, get_or_create_source, refresh_statuses, relevant_leads, store_leads, upsert,
 )
 
 log = logging.getLogger("crawler")
@@ -69,6 +69,7 @@ class RunReport:
     error: str | None = None
     dropped: list[tuple[str, str]] = field(default_factory=list)
     kept_drafts: list[EventDraft] = field(default_factory=list)
+    kept_leads: list[LeadDraft] = field(default_factory=list)
 
 
 def _source_row(session: Session, key: str) -> Source:
@@ -127,14 +128,13 @@ def run_source(
         if adapter.produces == "leads":
             leads = adapter.parse_leads(raw)
             report.found = len(leads)
-            if dry_run:
-                report.kept = len(leads)
-            else:
+            max_age_days = int(settings.get("max_age_days", 90))
+            report.kept_leads = relevant_leads(leads, now=now, max_age_days=max_age_days)
+            report.kept = len(report.kept_leads)
+            if not dry_run:
                 with session_factory() as session:
                     source = _source_row(session, key)
-                    report.kept, report.new = store_leads(
-                        session, source, leads, now=now, max_age_days=int(settings.get("max_age_days", 90))
-                    )
+                    report.kept, report.new = store_leads(session, source, leads, now=now, max_age_days=max_age_days)
                     source.last_success_at = now
                     session.commit()
             return report
@@ -190,6 +190,10 @@ def print_report(reports: list[RunReport], verbose: bool = False, dry_run: bool 
             continue
         if ADAPTERS[r.source].produces == "leads":
             print(f"[{r.source}] tìm thấy {r.found} tin, giữ {r.kept}, mới {r.new} (chờ admin xác minh ở /admin)")
+            if dry_run or verbose:
+                for lead in r.kept_leads:
+                    when = f"{lead.published_at:%d/%m/%Y}" if lead.published_at else "?"
+                    print(f"    + {lead.title} | {lead.publisher or ''} | {when} | {lead.url}")
             continue
         print(
             f"[{r.source}] tìm thấy {r.found}, giữ {r.kept} "

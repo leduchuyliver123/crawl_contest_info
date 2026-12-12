@@ -142,17 +142,22 @@ def refresh_statuses(session: Session, now: datetime) -> int:
     return changed
 
 
+def relevant_leads(leads: list[LeadDraft], *, now: datetime, max_age_days: int = 90) -> list[LeadDraft]:
+    """Bỏ bài quá cũ và bài không nhắc tới hackathon."""
+    oldest = now - timedelta(days=max_age_days)
+    return [
+        lead for lead in leads
+        if looks_like_hackathon(f"{lead.title} {lead.summary or ''}")
+        and not (lead.published_at and lead.published_at < oldest)
+    ]
+
+
 def store_leads(
     session: Session, source: Source, leads: list[LeadDraft], *, now: datetime, max_age_days: int = 90
 ) -> tuple[int, int]:
     """Lưu tín hiệu mới (bỏ bài quá cũ và bài không nhắc tới hackathon). Trả về (giữ, mới)."""
     kept = new = 0
-    oldest = now - timedelta(days=max_age_days)
-    for lead in leads:
-        if not looks_like_hackathon(f"{lead.title} {lead.summary or ''}"):
-            continue
-        if lead.published_at and lead.published_at < oldest:
-            continue
+    for lead in relevant_leads(leads, now=now, max_age_days=max_age_days):
         kept += 1
         if session.scalar(select(Lead.id).where(Lead.url == lead.url)):
             continue
