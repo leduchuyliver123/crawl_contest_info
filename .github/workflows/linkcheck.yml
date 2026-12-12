@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "43 1 * * *"  # mỗi ngày lúc 01:43 UTC (08:43 giờ Việt Nam)
   workflow_dispatch:         # cho phép bấm chạy tay trong tab Actions
+  push:                      # TẠM: chạy thử trên nhánh, sẽ xoá trước khi merge
+    branches: [giai-doan-3]
 
 permissions:
   contents: read
