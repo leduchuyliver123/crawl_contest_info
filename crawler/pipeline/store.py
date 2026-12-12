@@ -13,6 +13,7 @@ from core.models import Hackathon, Lead, Source
 from core.schemas import EventDraft, LeadDraft, ReviewState, Status
 from core.text import fold, slugify
 from crawler.pipeline.dedup import find_duplicate, fingerprint
+from crawler.linkcheck import reset_link_state
 from crawler.pipeline.filters import classify_kind, looks_like_hackathon
 
 NEW, UPDATED, MERGED = "new", "updated", "merged"
@@ -94,6 +95,7 @@ def upsert(
         row.summary = draft.description
         if draft.url != row.url and not session.scalar(select(Hackathon.id).where(Hackathon.url == draft.url)):
             row.url = draft.url
+            reset_link_state(row)
     else:
         row = find_duplicate(session, draft, fp)
         if row is not None:
@@ -105,6 +107,8 @@ def upsert(
             row.summary = row.summary or draft.description
             # Nguồn chính thức hơn (số ưu tiên nhỏ hơn) thì lấy link của nguồn đó
             if link_priority(draft.source_key) < link_priority(row.source.key):
+                if draft.url != row.url:
+                    reset_link_state(row)
                 row.url = draft.url
                 row.source_id, row.source_event_id = source.id, draft.source_event_id
         else:

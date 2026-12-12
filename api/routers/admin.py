@@ -28,6 +28,7 @@ from core.text import fold
 from crawler.dates import day_end, day_start
 from crawler.http import RobotsDisallowed
 from crawler.importer import MANUAL_KEY, import_url, save_manual
+from crawler.linkcheck import reset_link_state
 from crawler.pipeline.dedup import fingerprint
 from crawler.pipeline.normalize import canonical_url, clean_tags
 from crawler.pipeline.store import compute_status, update_search_fields
@@ -81,6 +82,10 @@ def admin_index(
     leads = session.scalars(
         select(Lead).where(Lead.state == QueueState.PENDING).order_by(Lead.published_at.desc().nulls_last()).limit(100)
     ).all()
+    broken = session.scalars(
+        select(Hackathon).where(or_(Hackathon.link_broken.is_(True), Hackathon.link_failures > 0))
+        .order_by(Hackathon.link_broken.desc(), Hackathon.link_checked_at.desc())
+    ).all()
     runs = session.scalars(select(CrawlRun).order_by(CrawlRun.started_at.desc(), CrawlRun.id.desc()).limit(20)).all()
     per_source = session.execute(
         select(Source.name, Hackathon.review_state, func.count(Hackathon.id))
@@ -97,7 +102,7 @@ def admin_index(
         request,
         "admin/index.html",
         {
-            "pending": pending, "submissions": submissions, "leads": leads, "runs": runs,
+            "pending": pending, "submissions": submissions, "leads": leads, "runs": runs, "broken": broken,
             "per_source": per_source, "q": q or "", "found": found, "msg": msg, "csrf": _csrf_token(password),
         },
     )
@@ -113,6 +118,17 @@ def review(hackathon_id: str, action: str = Form(...), session: Session = Depend
     row.review_state = ReviewState.APPROVED if action == "approve" else ReviewState.REJECTED
     session.commit()
     return _back(f"Đã {'duyệt' if action == 'approve' else 'ẩn'}: {row.title}")
+
+
+@router.post("/hackathons/{hackathon_id}/link-ok", dependencies=[Depends(check_csrf)])
+def mark_link_ok(hackathon_id: str, session: Session = Depends(get_session)):
+    """Admin đã mở link và thấy vẫn dùng được: hiện lại sự kiện, xoá bộ đếm lỗi."""
+    row = session.get(Hackathon, hackathon_id)
+    if row is None:
+        raise HTTPException(404)
+    reset_link_state(row)
+    session.commit()
+    return _back(f"Đã hiện lại: {row.title}")
 
 
 @router.post("/import", dependencies=[Depends(check_csrf)])
@@ -238,6 +254,8 @@ def edit_save(
     if new_url != row.url and session.scalar(select(Hackathon.id).where(Hackathon.url == new_url)):
         return _back("Link này đã thuộc một sự kiện khác.", f"/admin/hackathons/{row.id}")
 
+    if new_url != row.url:
+        reset_link_state(row)
     row.title, row.url, row.kind = title.strip(), new_url, kind
     row.organizer = organizer.strip() or None
     row.summary = summary.strip() or None

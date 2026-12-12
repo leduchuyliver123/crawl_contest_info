@@ -109,6 +109,17 @@ class PoliteClient:
         resp.raise_for_status()
         return resp
 
+    def status(self, url: str) -> int:
+        """Mã HTTP cuối cùng (sau khi theo chuyển hướng) của `url`, không tải nội dung trang.
+
+        Ném RobotsDisallowed nếu robots.txt cấm, httpx.HTTPError nếu lỗi mạng.
+        """
+        if not self.allowed(url):
+            raise RobotsDisallowed(url)
+        self._wait(urlsplit(url).netloc)
+        with self.client.stream("GET", url, follow_redirects=True) as resp:
+            return resp.status_code
+
     def get_json(self, url: str, params: Any = None) -> Any:
         return self.get(url, params=params, headers={"Accept": "application/json"}).json()
 

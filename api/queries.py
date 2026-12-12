@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from core.config import HANOI
@@ -11,6 +11,11 @@ from core.schemas import Format, Kind, ReviewState, Status
 from core.text import fold
 
 SCOPES = ("hanoi", "online")
+
+
+def visible() -> Select[tuple[Hackathon]]:
+    """Sự kiện được hiện trên web: đã duyệt và link gốc không bị đánh dấu hỏng."""
+    return select(Hackathon).where(Hackathon.review_state == ReviewState.APPROVED, Hackathon.link_broken.is_(False))
 
 
 def list_hackathons(
@@ -32,7 +37,7 @@ def list_hackathons(
     status: mặc định ẩn cuộc thi đã kết thúc; "all" để lấy tất cả
     q     : tìm không dấu trong tên, BTC, địa điểm, tag
     """
-    stmt = select(Hackathon).where(Hackathon.review_state == ReviewState.APPROVED)
+    stmt = visible()
     if status in Status.ALL:
         stmt = stmt.where(Hackathon.status == status)
     elif status != "all":
@@ -62,6 +67,4 @@ def list_hackathons(
 
 
 def get_by_slug(session: Session, slug: str) -> Hackathon | None:
-    return session.scalar(
-        select(Hackathon).where(Hackathon.slug == slug, Hackathon.review_state == ReviewState.APPROVED)
-    )
+    return session.scalar(visible().where(Hackathon.slug == slug))
