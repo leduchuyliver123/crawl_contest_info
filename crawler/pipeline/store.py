@@ -13,6 +13,7 @@ from core.models import Hackathon, Lead, Source
 from core.schemas import EventDraft, LeadDraft, ReviewState, Status
 from core.text import fold, slugify
 from crawler.pipeline.dedup import find_duplicate, fingerprint
+from crawler.linkcheck import reset_link_state
 from crawler.pipeline.filters import classify_kind, looks_like_hackathon
 
 NEW, UPDATED, MERGED = "new", "updated", "merged"
@@ -94,6 +95,7 @@ def upsert(
         row.summary = draft.description
         if draft.url != row.url and not session.scalar(select(Hackathon.id).where(Hackathon.url == draft.url)):
             row.url = draft.url
+            reset_link_state(row)
     else:
         row = find_duplicate(session, draft, fp)
         if row is not None:
@@ -105,6 +107,8 @@ def upsert(
             row.summary = row.summary or draft.description
             # Nguồn chính thức hơn (số ưu tiên nhỏ hơn) thì lấy link của nguồn đó
             if link_priority(draft.source_key) < link_priority(row.source.key):
+                if draft.url != row.url:
+                    reset_link_state(row)
                 row.url = draft.url
                 row.source_id, row.source_event_id = source.id, draft.source_event_id
         else:
@@ -142,17 +146,22 @@ def refresh_statuses(session: Session, now: datetime) -> int:
     return changed
 
 
+def relevant_leads(leads: list[LeadDraft], *, now: datetime, max_age_days: int = 90) -> list[LeadDraft]:
+    """Bỏ bài quá cũ và bài không nhắc tới hackathon."""
+    oldest = now - timedelta(days=max_age_days)
+    return [
+        lead for lead in leads
+        if looks_like_hackathon(f"{lead.title} {lead.summary or ''}")
+        and not (lead.published_at and lead.published_at < oldest)
+    ]
+
+
 def store_leads(
     session: Session, source: Source, leads: list[LeadDraft], *, now: datetime, max_age_days: int = 90
 ) -> tuple[int, int]:
     """Lưu tín hiệu mới (bỏ bài quá cũ và bài không nhắc tới hackathon). Trả về (giữ, mới)."""
     kept = new = 0
-    oldest = now - timedelta(days=max_age_days)
-    for lead in leads:
-        if not looks_like_hackathon(f"{lead.title} {lead.summary or ''}"):
-            continue
-        if lead.published_at and lead.published_at < oldest:
-            continue
+    for lead in relevant_leads(leads, now=now, max_age_days=max_age_days):
         kept += 1
         if session.scalar(select(Lead.id).where(Lead.url == lead.url)):
             continue

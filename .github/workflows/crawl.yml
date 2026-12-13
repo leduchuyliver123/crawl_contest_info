@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "17 */6 * * *"  # mỗi 6 giờ, phút 17 (giờ UTC) để tránh giờ cao điểm
   workflow_dispatch:         # cho phép bấm chạy tay trong tab Actions
+    inputs:
+      source:
+        description: "Chỉ chạy một nguồn (để trống = mọi nguồn), ví dụ: web_pages"
+        required: false
+        default: ""
+      dry_run:
+        description: "Chạy thử, không ghi CSDL"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +38,14 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
       - name: Chạy crawler
-        run: python -m crawler.run --all --save-raw --verbose
+        env:
+          SOURCE: ${{ inputs.source }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--all)
+          if [ -n "$SOURCE" ]; then args=(--source "$SOURCE"); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python -m crawler.run "${args[@]}" --save-raw --verbose
       - name: Lưu dữ liệu (CSDL SQLite nếu có + dữ liệu thô) để tải về xem
         if: always()
         uses: actions/upload-artifact@v6

@@ -71,6 +71,11 @@ class Hackathon(Base):
     fingerprint: Mapped[str] = mapped_column(String(64), index=True)
 
     review_state: Mapped[str] = mapped_column(String(10), default=ReviewState.PENDING)
+    # Kiểm tra link gốc (crawler/linkcheck.py): link trả 404/410 nhiều lần liên tiếp thì bị ẩn
+    link_checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    link_status: Mapped[int | None] = mapped_column(Integer)  # mã HTTP lần kiểm tra gần nhất
+    link_failures: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    link_broken: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     first_seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     last_seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

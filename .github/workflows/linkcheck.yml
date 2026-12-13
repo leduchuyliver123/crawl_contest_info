@@ -1,0 +1,40 @@
+name: Kiểm tra link gốc
+
+on:
+  schedule:
+    - cron: "43 1 * * *"  # mỗi ngày lúc 01:43 UTC (08:43 giờ Việt Nam)
+  workflow_dispatch:         # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl               # không chạy cùng lúc với crawler để tránh ghi đè lẫn nhau
+  cancel-in-progress: false
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Kiểm tra link
+        run: |
+          if [ -n "$DATABASE_URL" ]; then
+            python -m crawler.linkcheck
+          elif [ "$GITHUB_EVENT_NAME" != "schedule" ]; then
+            # Chưa có CSDL thật: crawl vào CSDL tạm rồi kiểm tra thử, không lưu kết quả
+            echo "Chưa đặt secret DATABASE_URL: chạy thử trên dữ liệu vừa crawl." | tee -a "$GITHUB_STEP_SUMMARY"
+            python -m crawler.run --all > /dev/null || true
+            python -m crawler.linkcheck --dry-run
+          else
+            echo "Chưa đặt secret DATABASE_URL nên không có CSDL để kiểm tra, bỏ qua." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

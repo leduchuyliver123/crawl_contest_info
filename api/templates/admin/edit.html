@@ -10,6 +10,11 @@
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}
 <p class="muted">Nguồn: {{ h.source.name }} · trạng thái: {{ STATUS_LABEL.get(h.status, h.status) }}.
   Lưu ý: với sự kiện lấy tự động, lần crawl sau sẽ ghi đè các trường lấy từ nguồn.</p>
+{% if h.link_checked_at %}
+<p class="muted {{ 'link-warn' if h.link_failures }}">Kiểm tra link lần cuối: {{ fmt_datetime(h.link_checked_at) }}, mã {{ h.link_status or 'không kết nối được' }}
+  {%- if h.link_broken %} · <strong>đang bị ẩn vì link hỏng</strong>{% elif h.link_failures %} · hỏng {{ h.link_failures }} lần liên tiếp{% endif %}.
+  Đổi link rồi lưu thì bộ đếm được xoá.</p>
+{% endif %}
 
 <form class="form" method="post" action="/admin/hackathons/{{ h.id }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">

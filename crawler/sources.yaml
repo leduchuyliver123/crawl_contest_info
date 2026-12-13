@@ -60,4 +60,39 @@ news_rss:
     feeds:
       - {name: VnExpress, url: "https://vnexpress.net/rss/tin-moi-nhat.rss"}
       - {name: VnExpress, url: "https://vnexpress.net/rss/giao-duc.rss"}
+      - {name: VnExpress, url: "https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss"}
+      - {name: Dân trí, url: "https://dantri.com.vn/rss/giao-duc.rss"}
+      - {name: Dân trí, url: "https://dantri.com.vn/rss/cong-nghe.rss"}
+      - {name: Tuổi Trẻ, url: "https://tuoitre.vn/rss/giao-duc.rss"}
+      - {name: Tuổi Trẻ, url: "https://tuoitre.vn/rss/nhip-song-so.rss"}
+      - {name: Thanh Niên, url: "https://thanhnien.vn/rss/giao-duc.rss"}
+      - {name: Thanh Niên, url: "https://thanhnien.vn/rss/cong-nghe.rss"}
+      - {name: VietNamNet, url: "https://vietnamnet.vn/giao-duc.rss"}
+      - {name: VietNamNet, url: "https://vietnamnet.vn/cong-nghe.rss"}
+      - {name: Tiền Phong, url: "https://tienphong.vn/rss/giao-duc-71.rss"}
+      - {name: GenK, url: "https://genk.vn/rss/home.rss"}
     # Google News RSS bị robots.txt cấm nên không dùng.
+
+web_pages:
+  enabled: true
+  # Trang tin của trường đại học và doanh nghiệp ở Hà Nội. Giống tin tức: bài viết chỉ là
+  # tín hiệu, được lưu vào hàng chờ ở /admin. Mỗi trang là feed RSS hoặc trang HTML danh sách tin.
+  min_interval: 2.0
+  max_age_days: 120
+  options:
+    max_details: 20        # số bài tối đa được mở để lấy ngày đăng (trang HTML)
+    pages:
+      # name: tên hiển thị ở /admin; url: feed hoặc trang danh sách tin
+      # link_pattern (tuỳ chọn): biểu thức chính quy mà link bài viết phải khớp
+      - {name: ĐHQG Hà Nội, url: "https://vnu.edu.vn/"}
+      - {name: ĐH Bách khoa Hà Nội, url: "https://hust.edu.vn/vi/news/rss/"}
+      - {name: SoICT - ĐH Bách khoa Hà Nội, url: "https://soict.hust.edu.vn/feed"}
+      - {name: Học viện Công nghệ BCVT, url: "https://ptit.edu.vn/feed/"}
+      - {name: Học viện Công nghệ BCVT, url: "https://ptit.edu.vn/tin-tuc-su-kien/tin-tuc/"}
+      - {name: ĐH Công nghiệp Hà Nội, url: "https://haui.edu.vn/vn"}
+      - {name: ĐH Kinh tế Quốc dân, url: "https://neu.edu.vn/tin-tuc/"}
+      - {name: ISME - ĐH Kinh tế Quốc dân, url: "https://isme.neu.edu.vn/feed/"}
+      - {name: ĐH FPT, url: "https://daihoc.fpt.edu.vn/feed/"}
+      - {name: Trường Quốc tế - ĐHQGHN, url: "https://www.is.vnu.edu.vn/feed/"}
+      # Đã thử nhưng không dùng được (12/2026): uet.vnu.edu.vn trả 403 cho crawler,
+      # vinuni.edu.vn không có /feed/.

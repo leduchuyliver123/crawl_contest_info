@@ -53,6 +53,18 @@
   {% endfor %}
 </ul>
 
+<details class="follow">
+  <summary>Theo dõi {{ 'các sự kiện này' if (kind or scope or q) else 'sự kiện mới' }} bằng lịch hoặc RSS</summary>
+  <p>Đăng ký lịch dưới đây thì ứng dụng lịch tự cập nhật khi có sự kiện mới (khoảng 6 giờ một lần).
+    Lịch giữ đúng bộ lọc bạn đang chọn: <strong>{{ filter_label }}</strong>{% if q %}, từ khoá “{{ q }}”{% endif %}.</p>
+  <ul>
+    <li><strong>Google Calendar:</strong> mở Google Calendar trên máy tính, bấm dấu + cạnh “Lịch khác”, chọn “Từ URL” rồi dán link:
+      <input class="copy" type="text" readonly value="{{ ics_url }}" aria-label="Link lịch" onclick="this.select()"></li>
+    <li><strong>Apple Calendar, Outlook:</strong> <a href="{{ webcal_url }}">bấm để đăng ký lịch</a></li>
+    <li><strong>Trình đọc RSS:</strong> <a href="{{ rss_url }}">{{ rss_url }}</a></li>
+  </ul>
+</details>
+
 {% if prev_url or next_url %}
 <nav class="pager">
   {% if prev_url %}<a href="{{ prev_url }}">← Trang trước</a>{% endif %}

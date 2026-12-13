@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 
-from api.routers import admin, hackathons, pages, submit
+from api.routers import admin, feeds, hackathons, pages, submit
 from core import config
 from core.db import init_db, make_engine, make_sessionmaker
 from crawler.http import PoliteClient
@@ -34,7 +34,7 @@ def create_app(
 
     app = FastAPI(
         title="Hackathon Hà Nội",
-        version="0.2.0",
+        version="0.3.0",
         description="Tổng hợp hackathon ở Hà Nội và online, luôn trả về link gốc của cuộc thi.",
     )
     app.state.sessionmaker = make_sessionmaker(engine)
@@ -43,6 +43,7 @@ def create_app(
     app.state.submit_log = {}  # IP -> các lần gửi gần đây (chống spam form /submit)
     app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
     app.include_router(hackathons.router)
+    app.include_router(feeds.router)  # trước pages: /hackathon/{slug}.ics phải được khớp trước /hackathon/{slug}
     app.include_router(pages.router)
     app.include_router(submit.router)
     app.include_router(admin.router)

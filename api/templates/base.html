@@ -6,6 +6,7 @@
   <title>{% block title %}Hackathon Hà Nội{% endblock %}</title>
   <meta name="description" content="{% block description %}Tổng hợp hackathon, workshop và meetup lập trình ở Hà Nội (và hackathon online), kèm link đăng ký gốc.{% endblock %}">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="alternate" type="application/rss+xml" title="Sự kiện mới · Hackathon Hà Nội" href="/rss.xml">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -23,7 +24,8 @@
     <div class="wrap">
       Thông tin được tổng hợp tự động từ các nguồn công khai và có thể thay đổi.
       Luôn kiểm tra trang gốc của ban tổ chức trước khi đăng ký.
-      · <a href="/docs">API</a>
+      <br><a href="/gioi-thieu">Giới thiệu và liên hệ</a> · <a href="/calendar.ics">Lịch (.ics)</a>
+      · <a href="/rss.xml">RSS</a> · <a href="/docs">API</a>
     </div>
   </footer>
 </body>

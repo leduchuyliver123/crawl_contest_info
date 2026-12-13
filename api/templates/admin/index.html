@@ -31,6 +31,32 @@
   </table>
 </section>
 
+{% if broken %}
+<section class="admin-block">
+  <h2>Link gốc bị hỏng ({{ broken | selectattr('link_broken') | list | length }})</h2>
+  <p class="muted">Job kiểm tra link chạy mỗi ngày. Link trả về 404/410 hai lần liên tiếp thì sự kiện bị ẩn khỏi web;
+    link sống lại thì sự kiện tự hiện lại. Nếu ban tổ chức đổi trang, hãy sửa link mới.</p>
+  <table class="admin-table">
+    {% for h in broken %}
+    <tr>
+      <td>
+        <a href="/admin/hackathons/{{ h.id }}"><strong>{{ h.title }}</strong></a>
+        <span class="badge {{ 'badge-status-ended' if h.link_broken else 'badge-status-upcoming' }}">{{ 'Đang ẩn' if h.link_broken else 'Sắp ẩn' }}</span><br>
+        <span class="muted">Mã {{ h.link_status or '?' }} · hỏng {{ h.link_failures }} lần liên tiếp · kiểm tra lúc {{ fmt_datetime(h.link_checked_at) }}</span><br>
+        <a href="{{ h.url }}" target="_blank" rel="noopener" class="muted">{{ h.url }}</a>
+      </td>
+      <td class="actions">
+        <a class="button secondary" href="/admin/hackathons/{{ h.id }}">Sửa link</a>
+        <form method="post" action="/admin/hackathons/{{ h.id }}/link-ok">{{ csrf_field() }}
+          <button>Link vẫn dùng được</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
 <section class="admin-block">
   <h2>Link người dùng gửi ({{ submissions | length }})</h2>
   {% if not submissions %}<p class="muted">Chưa có link mới.</p>{% endif %}

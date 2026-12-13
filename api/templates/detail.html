@@ -30,7 +30,13 @@
 
   {% if h.summary %}<p class="summary">{{ h.summary }}</p>{% endif %}
 
-  <p><a class="go go-big" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang đăng ký ↗</a></p>
+  <p class="detail-actions">
+    <a class="go go-big" href="{{ h.url }}" target="_blank" rel="noopener">Đến trang đăng ký ↗</a>
+    {% if gcal_url %}
+    <a class="ghost" href="{{ gcal_url }}" target="_blank" rel="noopener">Thêm vào Google Calendar</a>
+    <a class="ghost" href="/hackathon/{{ h.slug }}.ics">Tải file lịch (.ics)</a>
+    {% endif %}
+  </p>
   <p class="source">Nguồn: {{ h.source.name }} · cập nhật lúc {{ fmt_datetime(h.updated_at) }}</p>
 </article>
 {% endblock %}

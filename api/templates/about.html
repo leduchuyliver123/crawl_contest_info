@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Giới thiệu và liên hệ · Hackathon Hà Nội{% endblock %}
+{% block description %}Hackathon Hà Nội lấy dữ liệu từ đâu, cách yêu cầu sửa hoặc gỡ sự kiện, và cách theo dõi sự kiện mới.{% endblock %}
+
+{% block content %}
+<article class="prose">
+  <h1>Giới thiệu</h1>
+  <p>Hackathon Hà Nội gom các hackathon, workshop, meetup và hội thảo về lập trình ở Hà Nội (cùng các hackathon online)
+    vào một danh sách. Web chỉ hiển thị thông tin tóm tắt và luôn dẫn về trang đăng ký gốc của ban tổ chức.
+    Web không nhận đăng ký thay ban tổ chức.</p>
+
+  <h2>Dữ liệu lấy từ đâu</h2>
+  <ul>
+    <li><strong>Tự động:</strong> Luma, Devpost, trang các chapter GDG ở Hà Nội. Sự kiện từ các nguồn này hiện lên ngay.</li>
+    <li><strong>Phát hiện rồi kiểm tra tay:</strong> báo điện tử qua RSS (VnExpress, Dân trí, Tuổi Trẻ, Thanh Niên,
+      VietNamNet, Tiền Phong, GenK) và trang tin của các trường đại học ở Hà Nội. Bài viết chỉ là tín hiệu;
+      người quản trị tìm trang đăng ký gốc rồi mới đưa lên web.</li>
+    <li><strong>Người dùng gửi:</strong> qua trang <a href="/submit">Gửi sự kiện</a>, được duyệt trước khi hiện.</li>
+  </ul>
+  <p>Crawler tuân theo robots.txt của từng trang, giãn cách các lượt truy cập, chỉ lưu tên sự kiện, ngày giờ,
+    địa điểm, tên tổ chức và tóm tắt ngắn; ảnh bìa được hiển thị bằng link gốc. Web không lưu tên, email hay số
+    điện thoại của người tổ chức hay người tham gia. Link gốc được kiểm tra mỗi ngày; sự kiện có link không còn
+    tồn tại sẽ bị ẩn.</p>
+
+  <h2>Ban tổ chức muốn sửa hoặc gỡ sự kiện</h2>
+  <p>Gửi link sự kiện qua <a href="/submit">form Gửi sự kiện</a>, ghi rõ trong phần ghi chú
+    “Yêu cầu gỡ” hoặc thông tin cần sửa{% if contact_email %}, hoặc email tới
+    <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}. Yêu cầu được xử lý thủ công.</p>
+
+  <h2>Email bạn để lại trong form</h2>
+  <p>Ô email trong form là tuỳ chọn và chỉ dùng để liên hệ lại về sự kiện bạn gửi. Email không hiện trên web.
+    Muốn xoá email đã gửi, hãy gửi yêu cầu theo cách ở mục trên.</p>
+
+  <h2>Theo dõi sự kiện mới</h2>
+  <ul>
+    <li><strong>Lịch:</strong> <code>{{ base }}/calendar.ics</code>. Thêm link này vào Google Calendar (“Lịch khác” → “Từ URL”),
+      Apple Calendar hoặc Outlook. Trên trang chủ, chọn bộ lọc (ví dụ chỉ hackathon ở Hà Nội) rồi lấy link lịch tương ứng.</li>
+    <li><strong>RSS:</strong> <a href="/rss.xml">{{ base }}/rss.xml</a></li>
+    <li><strong>API JSON:</strong> <a href="/docs">{{ base }}/docs</a></li>
+  </ul>
+
+  <h2>Mã nguồn</h2>
+  <p>Web là dự án mã nguồn mở:
+    <a href="https://github.com/leduchuyliver123/crawl_contest_info" rel="noopener">github.com/leduchuyliver123/crawl_contest_info</a>.</p>
+</article>
+{% endblock %}

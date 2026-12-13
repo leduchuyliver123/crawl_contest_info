@@ -15,7 +15,7 @@ from core.schemas import EventDraft, Format, Kind
 from core.text import fold
 
 _HACKATHON = re.compile(
-    r"hackathon|hack-a-thon|datathon|ideathon|designathon|buildathon|makeathon|promptathon"
+    r"hackathon|hack-a-thon|hack\w{1,3}thon|datathon|ideathon|designathon|buildathon|makeathon|promptathon"
     r"|game ?jam|hackfest|codefest"
     r"|hack ?day|hacks?\b|\bhack\d"
 )

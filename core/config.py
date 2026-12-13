@@ -31,6 +31,11 @@ USER_AGENT = os.getenv("CRAWLER_USER_AGENT") or (
 SOURCES_FILE = ROOT_DIR / "crawler" / "sources.yaml"
 # Mật khẩu trang /admin (tên đăng nhập: admin). Để trống thì trang quản trị bị tắt.
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD") or None
+# Địa chỉ công khai của web (ví dụ https://hackathon-hanoi.onrender.com), dùng trong sitemap, RSS, lịch.
+# Để trống thì lấy theo địa chỉ trình duyệt đang gọi.
+SITE_URL = (os.getenv("SITE_URL") or "").rstrip("/") or None
+# Email để ban tổ chức yêu cầu sửa/gỡ sự kiện (hiện ở trang Giới thiệu). Để trống thì chỉ dùng form /submit.
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL") or None
 
 # Giờ hiển thị trên web. Trong CSDL mọi mốc thời gian được lưu theo UTC.
 LOCAL_TZ = "Asia/Ho_Chi_Minh"
